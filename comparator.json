@@ -1,0 +1,15 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "DetermineA217990CorrectionDimension.num_powers_le_454_of_dim_19",
+    "DetermineA217990CorrectionDimension.num_powers_d19_eq_454",
+    "DetermineA217990CorrectionDimension.num_powers_le_455_of_dim_20",
+    "DetermineA217990CorrectionDimension.num_powers_d20_eq_455"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
