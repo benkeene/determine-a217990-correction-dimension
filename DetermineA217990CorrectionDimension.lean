@@ -6,3 +6,4 @@ Authors: Ben Keene
 module
 
 public import DetermineA217990CorrectionDimension.Basic
+public import DetermineA217990CorrectionDimension.Plan
