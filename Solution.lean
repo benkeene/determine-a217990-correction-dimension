@@ -6,7 +6,7 @@ Authors: Ben Keene
 module
 
 public import Mathlib
-import DetermineA217990CorrectionDimension
+public import DetermineA217990CorrectionDimension
 
 /-!
 # Determine A217990(20), with a correction at dimension 19: proofs of the statements of record
