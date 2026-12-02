@@ -424,8 +424,9 @@ distinct. ∎
 2. *A route to a stronger, more general result.* Lemma 7 gives N(A) ≤ T*(D) + p′(D) − 1 for every Boolean matrix.
    T* depends only on the component structure, the class data α_K, and Frobenius numbers of chains of
    cyclicities. The argument of §§6–7 is a finite case analysis that should extend to other n where a
-   Landau-type cycle configuration dominates and (S) settles the small periods. This document proves
-   nothing beyond the theorem's orders 19 and 20; other orders are left to separate claims. The constructions D_19 and D_20 (disjoint cycles, one bridge, and for
+   Landau-type cycle configuration dominates and (S) settles the small periods. Beyond the
+   theorem's orders 19 and 20 this document proves only the lower bound a(n) ≥ n + 435 for n ≥ 19 of Remark 5;
+   the exact value of a(n) at other orders is left to separate claims. The constructions D_19 and D_20 (disjoint cycles, one bridge, and for
    n = 20 a one-vertex tail) are *examples* of extremizers, not a classification. For instance, at n = 20 take the
    cycles C_3, C_4, C_5 = (7→8→9→10→11→7), C_7 = (12→⋯→18→12) and add a vertex 19 with arcs 11→19, 19→8, 19→12.
    Then {7,…,11,19} is one strong component with d = 5 and j = 1 (classes V_0 = {7, 19}), vertex 19 is not a tail,
