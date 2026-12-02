@@ -53,7 +53,7 @@ automation:
       framework: "conductor (Claude Code; Codex app-server for GPT-6 Astra)"
       tool_setup: "conductor auto: a Claude Opus job drafted the statements, their definitions and the initial metadata with `lake build` feedback in a scratch copy. A later model comparison assessed the four statements against an instruction-isolated reconstruction by GPT-6 Astra; proofs by conductor formalize (stream worktrees, lake build feedback, judge, gate)."
       cost:
-        wall_time: "about 10.5 hours, the sum of submission-to-finish times for the 38 model jobs completed when this cost was sampled; the informal proof's run and idle time are not counted"
+        wall_time: "about 10.5 hours, the sum over the 39 model jobs of the formalization run from each job's submission to its finish; the informal proof's run and idle time are not counted"
         spend_usd: "subscription-based"
         hardware: "local machine plus API/subscription model access"
       prompting_notes: "Role prompts of conductor/prompts: statement_formalizer, statement_recon, lean_prover, adversary, reviewer."

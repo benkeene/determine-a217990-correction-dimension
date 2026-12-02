@@ -15,10 +15,12 @@ Lab claim `claim_0005`, status at the start of run `2026-12-01_determine-a217990
 
 ## 2. Statements of record
 
-The statements of record are listed, in order, in `records.yaml`; `Challenge.lean` (record section),
-`comparator.json` and `formalization.yaml` are rendered from it by `conductor package render`, and
-`conductor package check` compares their record names, order, docstrings and theorem signatures and
-fails when they differ. It checks that these files agree with each other, nothing more.
+`records.yaml` lists the statements of record in order. `conductor package render` renders the record
+section of `Challenge.lean`, the record names in `comparator.json`, and `status.main_results` and the
+order of `alignment.statements` in `formalization.yaml`; it keeps existing alignment entries whose Lean
+names match. `conductor package check` checks that the records agree across these files, including the
+Challenge docstrings and the theorem signatures in `Challenge.lean` and `Solution.lean`, and fails when
+they differ. It checks that these files agree with each other, nothing more.
 
 ### DetermineA217990CorrectionDimension.num_powers_le_454_of_dim_19 (record)
 
@@ -138,8 +140,9 @@ A route to stronger records. Several proved results could become statements of r
 
 ## 7. Provenance
 
-Per declaration closed in run `2026-12-01_determine-a217990-correction-dimension`: the model that wrote its proof, the job id, the round and the
-commit, from run.json (`conductor formalize correspondence`); edit the run, not this table.
+The table names the job and commit that supplied the body of each development target closed in run `2026-12-01_determine-a217990-correction-dimension`,
+with the model and round where there is one. Rows for statements of record name the jobs that materialized the `Solution.lean` bridges. `conductor formalize correspondence`
+generates the table from the run record (`run.json`, `plan/plan_map.json`), which is not part of this repository; edit the run, not this table.
 
 <!-- conductor:provenance:begin -->
 | declaration | model | job id | round | commit |
@@ -268,18 +271,18 @@ commit, from run.json (`conductor formalize correspondence`); edit the run, not 
 Every row except the verdict row names a command that was run, the commit it ran on, and what came back. The output cell of a
 command that ran starts with its exit code. The rest of the cell is one of three things, and the cell shows which:
 
-- lines copied verbatim from the command's output (the decisive lines, not the whole output), followed, where one
-  was kept, by the quote file they were copied from;
+- the decisive text of the command's output (not the whole output; for Lean's JSON diagnostics, the message text),
+  or `(no output)` for an empty stream, followed, where one was kept, by the quote file it was copied from;
 - in square brackets, a description of an output too large to quote: its size, its sha256 and where it was kept;
 - for a row whose command cell reads "(no command: the judge's verdict file)", a summary of fields of the
   verdict file that conductor's judge wrote for that round after it ran the commands of the rows at the same
   commit. That cell is a summary of a JSON file, not a quotation, and the row is not a command.
 
-No row describes an outcome that is not in the output or file it names; a check that was not run is a row with
-outcome `NOT RUN`.
+No row describes an outcome that is not in the output or file it names; a check that has no row here
+was not run.
 
-The table holds the rows of the latest judged commit and the source-check row of the commit this file was
-generated at; rows for earlier commits are in this file's git history.
+The table shows the latest judgment available when this file was generated and the source check on the commit
+it was generated from; earlier versions of the table are in this file's git history.
 The commit of a row is the commit the check ran on; a later commit that changes no Lean source, lakefile,
 toolchain or manifest has the same Lean inputs. The rows record what was run on the machine that produced this
 repository; they are a record, not a recipe. `<judge-dir>` stands for the judge's working directory on that
@@ -289,20 +292,20 @@ you have.
 
 | date | command | commit | output |
 |---|---|---|---|
-| 2026-12-02 | `lake build` (lake build) | 67a1c90d4085 | exit code 0: Build completed successfully (8966 jobs). (quote `003-lake-build.txt` sha256 dd8f5e544f7f90d61c9ee37513172815bf2b1af539aae8cdc3617bd985e69fdc) |
-| 2026-12-02 | `lake build Challenge DetermineA217990CorrectionDimension DetermineA217990CorrectionDimension.Basic DetermineA217990CorrectionDimension.Plan Solution` (lake build) | 67a1c90d4085 | exit code 0: Build completed successfully (8966 jobs). (quote `004-lake-build-modules.txt` sha256 fd88ec91688079b5f5544277c97337d4654fcfeea616a97a54909475532fbadb) |
-| 2026-12-02 | `lake env lean --json <judge-dir>/audit/job/sweep-solution.lean` (AxiomAudit (axiom sweep)) | 67a1c90d4085 | exit code 0: SWEEP 368 constants checked, 0 flagged (quote `005-sweep-solution.txt` sha256 1903630ccf04d75a8e1c9b48fa713a718efe78af4b21ddad6fb9871455255710) |
-| 2026-12-02 | `lake env lean --json <judge-dir>/audit/job/sweep-challenge.lean` (AxiomAudit (axiom sweep)) | 67a1c90d4085 | exit code 0: BAD_AXIOMS DetermineA217990CorrectionDimension.num_powers_le_454_of_dim_19 in Challenge : [sorryAx] ⏎ BAD_AXIOMS DetermineA217990CorrectionDimension.num_powers_d20_eq_455 in Challenge : [sorryAx] ⏎ BAD_AXIOMS DetermineA217990CorrectionDimension.num_powers_d19_eq_454 in Challenge : [sorryAx] ⏎ BAD_AXIOMS DetermineA217990CorrectionDimension.num_powers_le_455_of_dim_20 in Challenge : [sorryAx] ⏎ SWEEP 12 constants checked, 4 flagged (expected: the record bodies of Challenge.lean are deliberate `sorry`) (quote `006-sweep-challenge.txt` sha256 33794896ef46b2b1843c909cdf8b523e9afe467c0f0a4f160b98344638f714f0) |
-| 2026-12-02 | `lake env leanchecker Solution` (leanchecker) | 67a1c90d4085 | exit code 0: (no output) (quote `009-leanchecker-Solution.txt` sha256 ab9d9d669349b822176304be4f57370a57f12e96981fc06cdde36005fc4e4f7c) |
-| 2026-12-02 | `lake env leanchecker Challenge` (leanchecker) | 67a1c90d4085 | exit code 0: (no output) (quote `008-leanchecker-Challenge.txt` sha256 a69bcc69998c047c16778ff0bf37872a0ea4af1db50679446ca6fe2067dfe74a) |
-| 2026-12-02 | `lake env leanchecker DetermineA217990CorrectionDimension.Basic` (leanchecker) | 67a1c90d4085 | exit code 0: (no output) (quote `007-leanchecker-DetermineA217990CorrectionDimension.Basic.txt` sha256 c20e0cb9982a15228fedebdbb6f59afa9b321f5d72fc074b2681067bac092f4f) |
-| 2026-12-02 | `lake env leanchecker DetermineA217990CorrectionDimension.Plan` (leanchecker) | 67a1c90d4085 | exit code 0: (no output) (quote `010-leanchecker-DetermineA217990CorrectionDimension.Plan.txt` sha256 b6f9695f72006107af653ad269f0c88286ebdd4b96f2f3578932cbbf0730560e) |
-| 2026-12-02 | `lake build --no-build Challenge Solution` (statement fidelity (Challenge = Solution)) | 67a1c90d4085 | exit code 0: All targets up-to-date (8965 jobs). (quote `013-fidelity.txt` sha256 4fa85b155bd30d4190b2680fd69e6ec804835f9b0baac7cc91905c691a385caf) |
-| 2026-12-02 | `lake env leanexport Challenge -- Quot Quot.mk Quot.lift Quot.ind DetermineA217990CorrectionDimension.num_powers_le_454_of_dim_19 DetermineA217990CorrectionDimension.num_powers_d19_eq_454 DetermineA217990CorrectionDimension.num_powers_le_455_of_dim_20 DetermineA217990CorrectionDimension.num_powers_d20_eq_455 propext Classical.choice Quot.sound Nat.add Nat.sub Nat.mul Nat.pow Nat.gcd Nat.div Nat.mod Nat.beq Nat.ble Nat.land Nat.lor Nat.xor Nat.shiftLeft Nat.shiftRight String.ofList Char.ofNat List eagerReduce Nat String String.mk Char optParam autoParam semiOutParam outParam` (statement fidelity (Challenge = Solution)) | 67a1c90d4085 | exit code 0: [23638997 bytes, sha256 a075c44b9937a988f701af0de1ca8c5f3aa8c83345d0ab782528013938b42203, kept at <judge-dir>/audit/job/fidelity/challenge.ndjson] (quote `014-fidelity.txt` sha256 0a3800fa5a1500ae53d4e838064b8a11f758e5cf827543cbfbc8619b1e333c65) |
-| 2026-12-02 | `lake env leanexport Solution -- Quot Quot.mk Quot.lift Quot.ind DetermineA217990CorrectionDimension.num_powers_le_454_of_dim_19 DetermineA217990CorrectionDimension.num_powers_d19_eq_454 DetermineA217990CorrectionDimension.num_powers_le_455_of_dim_20 DetermineA217990CorrectionDimension.num_powers_d20_eq_455 propext Classical.choice Quot.sound Nat.add Nat.sub Nat.mul Nat.pow Nat.gcd Nat.div Nat.mod Nat.beq Nat.ble Nat.land Nat.lor Nat.xor Nat.shiftLeft Nat.shiftRight String.ofList Char.ofNat List eagerReduce Nat String String.mk Char optParam autoParam semiOutParam outParam` (statement fidelity (Challenge = Solution)) | 67a1c90d4085 | exit code 0: [75586330 bytes, sha256 8e086f36c760ecef8d72c4971350d65f347be2320ecae55ccc7fb3c2c57d309b, kept at <judge-dir>/audit/job/fidelity/solution.ndjson] (quote `015-fidelity.txt` sha256 49a1bd187ded80e77d3335ae8d8fc97b3fd3882bc04cb3633cbc8cfdfc376d18) |
-| 2026-12-02 | `lake env lean --run <judge-dir>/audit/job/fidelity/Fidelity.lean <judge-dir>/audit/job/fidelity/fidelity-config.json` (statement fidelity (Challenge = Solution)) | 67a1c90d4085 | exit code 0: {"challenge_constants":6691,"detail":"","fidelity":"EQUAL","records":4,"solution_constants":14125,"stage":"done"} (quote `016-fidelity.txt` sha256 407b952e77b482de361a20077e6b11b3b2e1944a2ed79b8f55720582249ea2c7) |
-| 2026-12-02 | (no command: the judge's verdict file) (round-8 verdict, per-record axioms) | 67a1c90d4085 | overall RECORDS_PROVED: DetermineA217990CorrectionDimension.num_powers_le_454_of_dim_19: clean, axioms [propext, Classical.choice, Quot.sound] ⏎ DetermineA217990CorrectionDimension.num_powers_d19_eq_454: clean, axioms [propext, Classical.choice, Quot.sound] ⏎ DetermineA217990CorrectionDimension.num_powers_le_455_of_dim_20: clean, axioms [propext, Classical.choice, Quot.sound] ⏎ DetermineA217990CorrectionDimension.num_powers_d20_eq_455: clean, axioms [propext, Classical.choice, Quot.sound] (verdict `round-8.verdict.json` sha256 prefix a87f94de40e9) |
-| 2026-12-02 | `python3 -I scripts/check-lean-sources.py` (check-lean-sources) | 67a1c90d4085 | exit code 0: Lean source requirements satisfied |
+| 2026-12-02 | `lake build` (lake build) | dd03b8124637 | exit code 0: Build completed successfully (8966 jobs). (quote `003-lake-build.txt` sha256 9aabad74eab5caff5e3a4cdf507a6e146ac45aa638ee182966f9c19d7d6b3a4d) |
+| 2026-12-02 | `lake build Challenge DetermineA217990CorrectionDimension DetermineA217990CorrectionDimension.Basic DetermineA217990CorrectionDimension.Plan Solution` (lake build) | dd03b8124637 | exit code 0: Build completed successfully (8966 jobs). (quote `004-lake-build-modules.txt` sha256 b27c321a3724cbb40fc599d6735dba2fa267a0f4164c0dbecec2e3530dd458a8) |
+| 2026-12-02 | `lake env lean --json <judge-dir>/audit/job/sweep-solution.lean` (AxiomAudit (axiom sweep)) | dd03b8124637 | exit code 0: SWEEP 368 constants checked, 0 flagged (quote `005-sweep-solution.txt` sha256 768f718dd21009eecb99ed8391c6c46b2afb2bbd9933015501e585fd3bc97881) |
+| 2026-12-02 | `lake env lean --json <judge-dir>/audit/job/sweep-challenge.lean` (AxiomAudit (axiom sweep)) | dd03b8124637 | exit code 0: BAD_AXIOMS DetermineA217990CorrectionDimension.num_powers_le_454_of_dim_19 in Challenge : [sorryAx] ⏎ BAD_AXIOMS DetermineA217990CorrectionDimension.num_powers_d20_eq_455 in Challenge : [sorryAx] ⏎ BAD_AXIOMS DetermineA217990CorrectionDimension.num_powers_d19_eq_454 in Challenge : [sorryAx] ⏎ BAD_AXIOMS DetermineA217990CorrectionDimension.num_powers_le_455_of_dim_20 in Challenge : [sorryAx] ⏎ SWEEP 12 constants checked, 4 flagged (expected: the record bodies of Challenge.lean are deliberate `sorry`) (quote `006-sweep-challenge.txt` sha256 afad8de5380d680c61e6af938cfa7b497ba764dc8ea66e1a4dc861b2d0645471) |
+| 2026-12-02 | `lake env leanchecker Solution` (leanchecker) | dd03b8124637 | exit code 0: (no output) (quote `009-leanchecker-Solution.txt` sha256 68510401160238973159ecd8c75b026c4ab4470b0028d8d7e89e05d1a3920503) |
+| 2026-12-02 | `lake env leanchecker Challenge` (leanchecker) | dd03b8124637 | exit code 0: (no output) (quote `007-leanchecker-Challenge.txt` sha256 4dc538fbd8d8a2ed4918e32089bf82624f59f0a80c4a69ed9d4adda0ec67daa6) |
+| 2026-12-02 | `lake env leanchecker DetermineA217990CorrectionDimension.Basic` (leanchecker) | dd03b8124637 | exit code 0: (no output) (quote `008-leanchecker-DetermineA217990CorrectionDimension.Basic.txt` sha256 b7a5aab9efeef928903cbef564f5fe514818c47518e15bc9c88127393d3488ed) |
+| 2026-12-02 | `lake env leanchecker DetermineA217990CorrectionDimension.Plan` (leanchecker) | dd03b8124637 | exit code 0: (no output) (quote `010-leanchecker-DetermineA217990CorrectionDimension.Plan.txt` sha256 933836cb0eae3148a071935c2fdec7d0650398dfb52ab877a4e4e21e6310c7dd) |
+| 2026-12-02 | `lake build --no-build Challenge Solution` (statement fidelity (Challenge = Solution)) | dd03b8124637 | exit code 0: All targets up-to-date (8965 jobs). (quote `013-fidelity.txt` sha256 8106b68119d6d415605574f953422d37b513bb3c3e5f18c00b8e7440b6bcda4a) |
+| 2026-12-02 | `lake env leanexport Challenge -- Quot Quot.mk Quot.lift Quot.ind DetermineA217990CorrectionDimension.num_powers_le_454_of_dim_19 DetermineA217990CorrectionDimension.num_powers_d19_eq_454 DetermineA217990CorrectionDimension.num_powers_le_455_of_dim_20 DetermineA217990CorrectionDimension.num_powers_d20_eq_455 propext Classical.choice Quot.sound Nat.add Nat.sub Nat.mul Nat.pow Nat.gcd Nat.div Nat.mod Nat.beq Nat.ble Nat.land Nat.lor Nat.xor Nat.shiftLeft Nat.shiftRight String.ofList Char.ofNat List eagerReduce Nat String String.mk Char optParam autoParam semiOutParam outParam` (statement fidelity (Challenge = Solution)) | dd03b8124637 | exit code 0: [23638997 bytes, sha256 a075c44b9937a988f701af0de1ca8c5f3aa8c83345d0ab782528013938b42203, kept at <judge-dir>/audit/job/fidelity/challenge.ndjson] (quote `014-fidelity.txt` sha256 3e9aca587758bc2dab664c632a6882d3b573d98f27e9bd9db8a94cc2fbbd2961) |
+| 2026-12-02 | `lake env leanexport Solution -- Quot Quot.mk Quot.lift Quot.ind DetermineA217990CorrectionDimension.num_powers_le_454_of_dim_19 DetermineA217990CorrectionDimension.num_powers_d19_eq_454 DetermineA217990CorrectionDimension.num_powers_le_455_of_dim_20 DetermineA217990CorrectionDimension.num_powers_d20_eq_455 propext Classical.choice Quot.sound Nat.add Nat.sub Nat.mul Nat.pow Nat.gcd Nat.div Nat.mod Nat.beq Nat.ble Nat.land Nat.lor Nat.xor Nat.shiftLeft Nat.shiftRight String.ofList Char.ofNat List eagerReduce Nat String String.mk Char optParam autoParam semiOutParam outParam` (statement fidelity (Challenge = Solution)) | dd03b8124637 | exit code 0: [75586330 bytes, sha256 8e086f36c760ecef8d72c4971350d65f347be2320ecae55ccc7fb3c2c57d309b, kept at <judge-dir>/audit/job/fidelity/solution.ndjson] (quote `015-fidelity.txt` sha256 603a14f78124d8d4e592714be36705ee396853d4b804fad6261947baae3d354c) |
+| 2026-12-02 | `lake env lean --run <judge-dir>/audit/job/fidelity/Fidelity.lean <judge-dir>/audit/job/fidelity/fidelity-config.json` (statement fidelity (Challenge = Solution)) | dd03b8124637 | exit code 0: {"challenge_constants":6691,"detail":"","fidelity":"EQUAL","records":4,"solution_constants":14125,"stage":"done"} (quote `016-fidelity.txt` sha256 0b4953f6d77d45fe6f98e1d6805a56bb512dd742bb5a97240eb755a7fdb0d713) |
+| 2026-12-02 | (no command: the judge's verdict file) (round-9 verdict, per-record axioms) | dd03b8124637 | overall RECORDS_PROVED: DetermineA217990CorrectionDimension.num_powers_le_454_of_dim_19: clean, axioms [propext, Classical.choice, Quot.sound] ⏎ DetermineA217990CorrectionDimension.num_powers_d19_eq_454: clean, axioms [propext, Classical.choice, Quot.sound] ⏎ DetermineA217990CorrectionDimension.num_powers_le_455_of_dim_20: clean, axioms [propext, Classical.choice, Quot.sound] ⏎ DetermineA217990CorrectionDimension.num_powers_d20_eq_455: clean, axioms [propext, Classical.choice, Quot.sound] (verdict `round-9.verdict.json` sha256 prefix 54fbf7218873) |
+| 2026-12-02 | `python3 -I scripts/check-lean-sources.py` (check-lean-sources) | 1c1f2e47c827 | exit code 0: Lean source requirements satisfied |
 
 ## 9. Independent statement reconstruction
 
