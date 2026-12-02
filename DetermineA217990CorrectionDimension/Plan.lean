@@ -4038,8 +4038,492 @@ def Extremal19 (A : Matrix (Fin 19) (Fin 19) Bool) : Prop :=
       (∀ y ∈ Kb, ∀ x ∈ Ka, A y x = false) ∧
       ¬ ∃ y ∈ Ka, ∃ w ∈ K3 ∪ K4, ∃ x ∈ Kb,
         (∃ t, WalkIn A Finset.univ y w t) ∧ ∃ t, WalkIn A Finset.univ w x t
+private theorem e19_cycle_components {A : Matrix (Fin 19) (Fin 19) Bool}
+    (hp : cyclePeriod A = 420) :
+    ∃ K3 K4 K5 K7 : Finset (Fin 19),
+      components A = {K3, K4, K5, K7} ∧
+      K3.card = 3 ∧ K4.card = 4 ∧ K5.card = 5 ∧ K7.card = 7 ∧
+      (∀ K ∈ components A, Active A K ∧ K.card = cyclicity A K) := by
+  classical
+  have hperm : (profile A).Perm [(3,3),(4,4),(5,5),(7,7)] := by
+    obtain ⟨-, h1 | ⟨hn, -⟩ | ⟨hn, -⟩⟩ := profile_420 (by norm_num) hp
+    · exact h1
+    all_goals omega
+  have hex : ∀ q ∈ ({3,4,5,7} : Finset ℕ),
+      ∃ K ∈ components A, Active A K ∧ K.card = q ∧ cyclicity A K = q := by
+    intro q hq
+    have hm : (q,q) ∈ profile A := hperm.mem_iff.mpr (by
+      simpa only [Finset.mem_insert, Finset.mem_singleton, List.mem_cons,
+        List.not_mem_nil, or_false, Prod.mk.injEq, and_self] using hq)
+    unfold profile at hm
+    obtain ⟨K, hK, he⟩ := List.mem_map.mp hm
+    obtain ⟨hmK, haK⟩ := Finset.mem_filter.mp (Finset.mem_toList.mp hK)
+    exact ⟨K, hmK, haK, (Prod.mk.inj he).1, (Prod.mk.inj he).2⟩
+  obtain ⟨K3, m3, a3, c3, d3⟩ := hex 3 (by simp)
+  obtain ⟨K4, m4, a4, c4, d4⟩ := hex 4 (by simp)
+  obtain ⟨K5, m5, a5, c5, d5⟩ := hex 5 (by simp)
+  obtain ⟨K7, m7, a7, c7, d7⟩ := hex 7 (by simp)
+  have e34 : K3 ≠ K4 := by intro e; rw [e] at c3; omega
+  have e35 : K3 ≠ K5 := by intro e; rw [e] at c3; omega
+  have e37 : K3 ≠ K7 := by intro e; rw [e] at c3; omega
+  have e45 : K4 ≠ K5 := by intro e; rw [e] at c4; omega
+  have e47 : K4 ≠ K7 := by intro e; rw [e] at c4; omega
+  have e57 : K5 ≠ K7 := by intro e; rw [e] at c5; omega
+  have hsub : ({K3,K4,K5,K7} : Finset _) ⊆ components A := by
+    intro K hK
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hK
+    rcases hK with rfl | rfl | rfl | rfl <;> assumption
+  have hsum : ∑ K ∈ ({K3,K4,K5,K7} : Finset _), K.card = 19 := by
+    simp [e34, e35, e37, e45, e47, e57, c3, c4, c5, c7]
+  have heq : components A = {K3,K4,K5,K7} := by
+    apply Finset.Subset.antisymm ?_ hsub
+    intro K hK
+    by_contra hnot
+    have hle := Finset.sum_le_sum_of_subset (f := fun L : Finset (Fin 19) => L.card)
+      (Finset.insert_subset hK hsub)
+    rw [Finset.sum_insert hnot, hsum, sum_card_components] at hle
+    have hpos := Finset.card_pos.mpr ((components_partition (A := A)).1 K hK)
+    omega
+  refine ⟨K3, K4, K5, K7, heq, c3, c4, c5, c7, ?_⟩
+  intro K hK
+  rw [heq] at hK
+  simp only [Finset.mem_insert, Finset.mem_singleton] at hK
+  rcases hK with rfl | rfl | rfl | rfl
+  · exact ⟨a3, c3.trans d3.symm⟩
+  · exact ⟨a4, c4.trans d4.symm⟩
+  · exact ⟨a5, c5.trans d5.symm⟩
+  · exact ⟨a7, c7.trans d7.symm⟩
+
+private theorem e19_critical_walk {A : Matrix (Fin 19) (Fin 19) Bool}
+    (hp : period A = 420) (hcp : cyclePeriod A = 420) (hi : index A = 35)
+    (hall : ∀ K ∈ components A, Active A K) :
+    ∃ u v : Fin 19, ∃ s : List (Segment 19),
+      boolPow A 34 u v = false ∧ Skeleton A s ∧
+      Realizes A s u v 454 ∧ 35 ≤ skelBound A s := by
+  classical
+  have hS : ∀ s, Skeleton A s → (skelGenerators A s).Nonempty := by
+    intro s hs
+    obtain ⟨z, hz⟩ := List.exists_mem_of_ne_nil s hs.1
+    exact ⟨cyclicity A z.1,
+      mem_skelGenerators.mpr ⟨z, hz, hall _ (hs.2.1 z hz).1, rfl⟩⟩
+  have hmod : ∀ s, Skeleton A s →
+      Nat.ModEq ((skelGenerators A s).gcd id) 34 454 := by
+    intro s hs
+    obtain ⟨d, hd⟩ := hS s hs
+    have hdvd : (skelGenerators A s).gcd id ∣ 420 := by
+      apply dvd_trans (Finset.gcd_dvd hd)
+      obtain ⟨z, hz, ha, rfl⟩ := mem_skelGenerators.mp hd
+      rw [← hcp]
+      exact (cyclePeriod_spec (A := A)).2 _ (hs.2.1 z hz).1 ha
+    exact Nat.ModEq.of_dvd hdvd (by decide : Nat.ModEq 420 34 454)
+  have hmon : ∀ u v : Fin 19, boolPow A 34 u v = true → boolPow A 454 u v = true := by
+    intro u v huv
+    obtain ⟨s, hs, hr⟩ := (skeleton_decomposition 34).mp ((walk_univ 34).mpr huv)
+    have hb := (threshold_spec (A := A)).2 s hs (hS s hs)
+    have ht := threshold_420 (A := A) (Or.inl rfl) hcp
+    exact (walk_univ 454).mp (realizes_walk s u v 454 hs.2.2.2
+      (skeleton_eventual hs (hS s hs) hr (by omega) (hmod s hs).symm))
+  have hne : boolPow A 34 ≠ boolPow A 454 := by
+    intro he
+    have hinj := (orbit_spec A).2.2.2.1
+    have heq := hinj (by rw [hi, hp]; constructor <;> norm_num)
+      (by rw [hi, hp]; constructor <;> norm_num) he
+    omega
+  obtain ⟨u, v, huv⟩ : ∃ u v : Fin 19, boolPow A 34 u v ≠ boolPow A 454 u v := by
+    by_contra hn
+    apply hne
+    funext u v
+    by_contra huv
+    exact hn ⟨u, v, huv⟩
+  have hfalse : boolPow A 34 u v = false := by
+    cases he : boolPow A 34 u v
+    · rfl
+    · exact False.elim (huv (he.trans (hmon u v he).symm))
+  have htrue : boolPow A 454 u v = true := by
+    cases he : boolPow A 454 u v
+    · exact False.elim (huv (hfalse.trans he.symm))
+    · rfl
+  obtain ⟨s, hs, hr⟩ := (skeleton_decomposition 454).mp ((walk_univ 454).mpr htrue)
+  refine ⟨u, v, s, hfalse, hs, hr, ?_⟩
+  by_contra hsmall
+  have hw := (walk_univ 34).mp (realizes_walk s u v 34 hs.2.2.2
+    (skeleton_eventual hs (hS s hs) hr (by omega) (hmod s hs)))
+  rw [hfalse] at hw
+  exact Bool.false_ne_true hw
+
+private theorem e19_skeleton_generators {A : Matrix (Fin 19) (Fin 19) Bool}
+    (hall : ∀ K ∈ components A, Active A K ∧ K.card = cyclicity A K)
+    (hvals : ∀ K ∈ components A, K.card = 3 ∨ K.card = 4 ∨ K.card = 5 ∨ K.card = 7)
+    (hinj : ∀ K ∈ components A, ∀ L ∈ components A, K.card = L.card → K = L)
+    {s : List (Segment 19)} (hs : Skeleton A s) (hlarge : 35 ≤ skelBound A s) :
+    skelGenerators A s = {5,7} ∧ (s.map (fun z => z.1.card)).sum = 12 := by
+  classical
+  have hf : s.filter (fun z => decide (Active A z.1)) = s :=
+    List.filter_eq_self.mpr (fun z hz => by simpa using (hall _ (hs.2.1 z hz).1).1)
+  have hm : s.map (fun z => cyclicity A z.1) = s.map (fun z => z.1.card) :=
+    List.map_congr_left (fun z hz => (hall _ (hs.2.1 z hz).1).2.symm)
+  have hd : (s.map (fun z => z.1.card)).Nodup := by
+    have hmap := hs.2.2.1.map_on (f := fun K : Finset (Fin 19) => K.card) (by
+      intro K hK L hL he
+      obtain ⟨z, hz, rfl⟩ := List.mem_map.mp hK
+      obtain ⟨w, hw, rfl⟩ := List.mem_map.mp hL
+      exact hinj _ (hs.2.1 z hz).1 _ (hs.2.1 w hw).1 he)
+    simpa only [List.map_map, Function.comp_def] using hmap
+  have hsum : ∑ q ∈ skelGenerators A s, q = (s.map (fun z => z.1.card)).sum := by
+    unfold skelGenerators
+    rw [hf, hm]
+    simpa [Function.comp_def] using List.sum_toFinset (fun q : ℕ => q) hd
+  have hsub : ∀ q ∈ skelGenerators A s, q = 3 ∨ q = 4 ∨ q = 5 ∨ q = 7 := by
+    intro q hq
+    obtain ⟨z, hz, -, rfl⟩ := mem_skelGenerators.mp hq
+    rw [← (hall _ (hs.2.1 z hz).1).2]
+    exact hvals _ (hs.2.1 z hz).1
+  have hne : (skelGenerators A s).Nonempty := by
+    obtain ⟨z, hz⟩ := List.exists_mem_of_ne_nil s hs.1
+    exact ⟨_, mem_skelGenerators.mpr ⟨z, hz, (hall _ (hs.2.1 z hz).1).1, rfl⟩⟩
+  have hb : ((s.filter (fun z => decide (Active A z.1))).map
+      (fun z => beta A z.1 z.2.1 z.2.2)).sum ≤ 0 := by
+    rw [hf]
+    have hle := List.sum_le_sum (l := s)
+      (f := fun z => beta A z.1 z.2.1 z.2.2) (g := fun _ => (0 : ℤ)) (by
+        intro z hz
+        obtain ⟨hK, hx, hy⟩ := hs.2.1 z hz
+        obtain ⟨ha, he⟩ := hall _ hK
+        have hα := (alpha_cycle hK ha he hx hy).1
+        have hpos := (cyclicity_spec hK ha).1
+        unfold beta
+        omega)
+    simpa using hle
+  have hid := skeleton_bound_identity hs
+  have e : (Nat.cast (s.map (fun z => z.1.card)).sum : ℤ) =
+      (s.map (fun z => (z.1.card : ℤ))).sum := by
+    rw [Nat.cast_list_sum, List.map_map]
+    rfl
+  rw [← e, ← hsum] at hid
+  have h35 : (35 : ℤ) ≤ (∑ q ∈ skelGenerators A s, q : ℕ) +
+      max (frobenius (skelGenerators A s)) 0 := by
+    have hlargeZ : (35 : ℤ) ≤ skelBound A s := by exact_mod_cast hlarge
+    linarith
+  have h57 : skelGenerators A s = {5,7} := by
+    set G := skelGenerators A s
+    have hfilter : G = ({3,4,5,7} : Finset ℕ).filter (· ∈ G) := by
+      ext q
+      simp only [Finset.mem_filter, Finset.mem_insert, Finset.mem_singleton]
+      exact ⟨fun hq => ⟨hsub q hq, hq⟩, fun hq => hq.2⟩
+    obtain ⟨t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11⟩ := frobenius_table
+    have s3 := frobenius_singleton (d := 3) (by norm_num)
+    have s4 := frobenius_singleton (d := 4) (by norm_num)
+    have s5 := frobenius_singleton (d := 5) (by norm_num)
+    have s7 := frobenius_singleton (d := 7) (by norm_num)
+    by_cases h3 : 3 ∈ G <;> by_cases h4 : 4 ∈ G <;> by_cases h5 : 5 ∈ G <;>
+      by_cases h7 : 7 ∈ G
+    all_goals first
+      | (exfalso; obtain ⟨q, hq⟩ := hne; rcases hsub q hq with rfl | rfl | rfl | rfl <;>
+          contradiction)
+      | (have heq := hfilter
+         simp only [Finset.filter_insert, Finset.filter_singleton, h3, h4, h5, h7,
+           if_true, if_false, Finset.insert_empty] at heq
+         first
+           | exact heq
+           | (rw [heq] at h35
+              norm_num at h35
+              omega))
+  refine ⟨h57, ?_⟩
+  rw [h57] at hsum
+  simpa using hsum.symm
+
+private theorem e19_bridge_alpha {A : Matrix (Fin 19) (Fin 19) Bool}
+    {Ka Kb : Finset (Fin 19)} {u v y x : Fin 19}
+    (ma : Ka ∈ components A) (mb : Kb ∈ components A)
+    (ha : Active A Ka) (hb : Active A Kb)
+    (ea : Ka.card = cyclicity A Ka) (eb : Kb.card = cyclicity A Kb)
+    (hc : (Ka.card = 5 ∧ Kb.card = 7) ∨ (Ka.card = 7 ∧ Kb.card = 5))
+    (hu : u ∈ Ka) (hv : v ∈ Kb) (hy : y ∈ Ka) (hx : x ∈ Kb)
+    (he : A y x = true) (hfalse : boolPow A 34 u v = false) :
+    alpha A Ka u y = Ka.card - 1 ∧ alpha A Kb x v = Kb.card - 1 := by
+  have hα := (alpha_cycle ma ha ea hu hy).1
+  have hβ := (alpha_cycle mb hb eb hx hv).1
+  have hcard : Ka.card + Kb.card = 12 := by rcases hc with h | h <;> omega
+  have hposA : 1 ≤ Ka.card := by rcases hc with h | h <;> omega
+  have hposB : 1 ≤ Kb.card := by rcases hc with h | h <;> omega
+  suffices hsum : 10 ≤ alpha A Ka u y + alpha A Kb x v by omega
+  by_contra hsum
+  have hlt : alpha A Ka u y + alpha A Kb x v ≤ 9 := by omega
+  let s : List (Segment 19) := [(Ka,(u,y)), (Kb,(x,v))]
+  have hm : ∀ z ∈ s, z.1 ∈ components A ∧ z.2.1 ∈ z.1 ∧ z.2.2 ∈ z.1 := by
+    intro z hz
+    simp only [s, List.mem_cons, List.not_mem_nil, or_false] at hz
+    rcases hz with rfl | rfl
+    · exact ⟨ma, hu, hy⟩
+    · exact ⟨mb, hx, hv⟩
+  have hG : skelGenerators A s = {5,7} := by
+    rcases hc with ⟨ca, cb⟩ | ⟨ca, cb⟩ <;>
+      simp [s, skelGenerators, ha, hb, ← ea, ← eb, ca, cb, Finset.pair_comm]
+  have hbase : s.length - 1 + skelBase A s =
+      1 + alpha A Ka u y + alpha A Kb x v := by
+    simp [s, skelBase, ha, hb]
+    omega
+  have hr : 34 - (1 + alpha A Ka u y + alpha A Kb x v) ∈ Generated (skelGenerators A s) := by
+    rw [hG]
+    apply (frobenius_spec (by simp : ({5,7} : Finset ℕ).Nonempty)
+      (by intro q hq; simp only [Finset.mem_insert, Finset.mem_singleton] at hq; omega)).1
+    · rw [show ({5,7} : Finset ℕ).gcd id = 1 by decide]
+      exact one_dvd _
+    · have hF := frobenius_table.2.2.2.2.2.1
+      omega
+  have hreal := gen_realizes s u v hm (by rfl) (by rfl) _ hr
+  rw [hbase, Nat.add_sub_of_le (by omega)] at hreal
+  have hw := (walk_univ 34).mp (realizes_walk s u v 34
+    (by simpa [s] using he) hreal)
+  rw [hfalse] at hw
+  exact Bool.false_ne_true hw
+
+private theorem e19_alpha_injective {n : ℕ} {A : Matrix (Fin n) (Fin n) Bool}
+    {K : Finset (Fin n)} (hK : K ∈ components A) (ha : Active A K)
+    (he : K.card = cyclicity A K) :
+    (∀ u ∈ K, ∀ y ∈ K, ∀ z ∈ K, alpha A K u y = alpha A K u z → y = z) ∧
+    (∀ v ∈ K, ∀ x ∈ K, ∀ z ∈ K, alpha A K x v = alpha A K z v → x = z) := by
+  obtain ⟨c, hc⟩ := cyclic_classes hK ha
+  have hw : ∀ x ∈ K, ∀ y ∈ K,
+      Nat.ModEq (cyclicity A K) (c x + alpha A K x y) (c y) := by
+    intro x hx y hy
+    have h := (alpha_spec hK ha hx hy).1 0
+    simp only [mul_zero, add_zero] at h
+    exact walk_class_residue hc h
+  constructor
+  · intro u hu y hy z hz heq
+    apply classes_singleton hc he y hy z hz
+    apply class_eq_of_modEq (hc.1 y hy) (hc.1 z hz)
+    have h1 := hw u hu y hy
+    have h2 := hw u hu z hz
+    rw [heq] at h1
+    exact h1.symm.trans h2
+  · intro v hv x hx z hz heq
+    apply classes_singleton hc he x hx z hz
+    apply class_eq_of_modEq (hc.1 x hx) (hc.1 z hz)
+    have h1 := hw x hx v hv
+    have h2 := hw z hz v hv
+    rw [heq] at h1
+    exact Nat.ModEq.add_right_cancel' _ (h1.trans h2.symm)
+
+private theorem e19_short_via {n : ℕ} {A : Matrix (Fin n) (Fin n) Bool}
+    {K : Finset (Fin n)} {u w v : Fin n}
+    (hK : K ∈ components A) (hw : w ∈ K)
+    (hu : ∃ t, WalkIn A Finset.univ u w t)
+    (hv : ∃ t, WalkIn A Finset.univ w v t) :
+    ∃ a b, a + b + 2 ≤ n + K.card ∧
+      WalkIn A Finset.univ u w a ∧ WalkIn A Finset.univ w v b := by
+  classical
+  let L : Finset (Fin n) := Finset.univ.filter (fun z => ∃ t, WalkIn A Finset.univ z w t)
+  let R : Finset (Fin n) := Finset.univ.filter (fun z => ∃ t, WalkIn A Finset.univ w z t)
+  obtain ⟨t, f, hf0, hft, hfmem, hfA⟩ := hu
+  have hL : WalkIn A L u w t := by
+    refine ⟨f, hf0, hft, ?_, hfA⟩
+    intro i hi
+    apply Finset.mem_filter.mpr
+    refine ⟨Finset.mem_univ _, t - i, ?_⟩
+    have h := walk_sub hfmem hfA hi le_rfl
+    rwa [hft] at h
+  obtain ⟨r, g, hg0, hgr, hgmem, hgA⟩ := hv
+  have hR : WalkIn A R w v r := by
+    refine ⟨g, hg0, hgr, ?_, hgA⟩
+    intro i hi
+    apply Finset.mem_filter.mpr
+    refine ⟨Finset.mem_univ _, i - 0, ?_⟩
+    have h := walk_sub hgmem hgA (Nat.zero_le i) hi
+    rwa [hg0] at h
+  obtain ⟨a, ha, hwa⟩ := walk_short t u w hL
+  obtain ⟨b, hb, hwb⟩ := walk_short r w v hR
+  have hint : L ∩ R ⊆ K := by
+    intro z hz
+    obtain ⟨hzL, hzR⟩ := Finset.mem_inter.mp hz
+    exact comp_closed hK hw (Finset.mem_filter.mp hzR).2 (Finset.mem_filter.mp hzL).2
+  have hci := Finset.card_le_card hint
+  have hcu : (L ∪ R).card ≤ n := by
+    have h := Finset.card_le_card (Finset.subset_univ (L ∪ R))
+    simpa using h
+  have hsum := Finset.card_union_add_card_inter L R
+  exact ⟨a, b, by omega, walk_mono (Finset.subset_univ _) hwa,
+    walk_mono (Finset.subset_univ _) hwb⟩
+
+private theorem e19_detour_fills {A : Matrix (Fin 19) (Fin 19) Bool}
+    {Ka Kb K : Finset (Fin 19)} {u w v : Fin 19}
+    (hall : ∀ L ∈ components A, Active A L ∧ L.card = cyclicity A L)
+    (ma : Ka ∈ components A) (mb : Kb ∈ components A) (mK : K ∈ components A)
+    (hc : (Ka.card = 5 ∧ Kb.card = 7) ∨ (Ka.card = 7 ∧ Kb.card = 5))
+    (hq : K.card = 3 ∨ K.card = 4)
+    (hu : u ∈ Ka) (hw : w ∈ K) (hv : v ∈ Kb)
+    (huw : ∃ t, WalkIn A Finset.univ u w t)
+    (hwv : ∃ t, WalkIn A Finset.univ w v t) :
+    boolPow A 34 u v = true := by
+  classical
+  obtain ⟨a, b, hab, hwa, hwb⟩ := e19_short_via mK hw huw hwv
+  have hab21 : a + b ≤ 21 := by rcases hq with hq | hq <;> omega
+  have hloop : ∀ L ∈ components A, ∀ z ∈ L, ∀ q,
+      WalkIn A Finset.univ z z (L.card * q) := by
+    intro L hL z hz q
+    obtain ⟨hact, heq⟩ := hall L hL
+    obtain ⟨p, hp⟩ := ((alpha_cycle hL hact heq hz hz).2 0).mp (walk_refl hz)
+    have hzero : alpha A L z z = 0 := by omega
+    have h := (alpha_spec hL hact hz hz).1 q
+    rw [hzero, zero_add, ← heq] at h
+    exact walk_mono (Finset.subset_univ _) h
+  let S : Finset ℕ := {Ka.card, K.card, Kb.card}
+  have hS : S = {3,5,7} ∨ S = {4,5,7} := by
+    rcases hq with hq | hq
+    · left
+      ext q
+      rcases hc with ⟨ha, hb⟩ | ⟨ha, hb⟩ <;>
+        simp [S, hq, ha, hb, or_comm, or_left_comm, or_assoc]
+    · right
+      ext q
+      rcases hc with ⟨ha, hb⟩ | ⟨ha, hb⟩ <;>
+        simp [S, hq, ha, hb, or_comm, or_left_comm, or_assoc]
+  have hF : frobenius S ≤ 6 := by
+    rcases hS with he | he
+    · rw [he]; have h := frobenius_table.2.2.2.2.2.2.2.2.1; omega
+    · rw [he]; exact frobenius_table.2.2.2.2.2.2.2.2.2.1
+  have hne : S.Nonempty := by rcases hS with he | he <;> rw [he] <;> simp
+  have hpos : ∀ q ∈ S, 0 < q := by
+    intro q hqS
+    rcases hS with he | he <;> rw [he] at hqS <;>
+      simp only [Finset.mem_insert, Finset.mem_singleton] at hqS <;> omega
+  have hg : S.gcd id = 1 := by rcases hS with he | he <;> rw [he] <;> decide
+  have hgen : 34 - (a + b) ∈ Generated S :=
+    (frobenius_spec hne hpos).1 _ (by rw [hg]; exact one_dvd _)
+      (by omega)
+  obtain ⟨pa, r1, hr1, er1⟩ := gen_insert (d := Ka.card) (G := {K.card, Kb.card}) hgen
+  obtain ⟨pq, r2, hr2, er2⟩ := gen_insert (d := K.card) (G := {Kb.card}) hr1
+  obtain ⟨pb, r3, hr3, er3⟩ := gen_insert (d := Kb.card) (G := ∅) hr2
+  have hr0 := gen_empty hr3
+  have hwalk := walk_append
+    (walk_append (walk_append (walk_append (hloop Ka ma u hu pa) hwa)
+      (hloop K mK w hw pq)) hwb) (hloop Kb mb v hv pb)
+  apply (walk_univ 34).mp
+  convert hwalk using 1 <;> omega
+
 theorem extremal19_necessity {A : Matrix (Fin 19) (Fin 19) Bool}
-    (h : numPowers A = 454) : Extremal19 A := by sorry
+    (h : numPowers A = 454) : Extremal19 A := by
+  classical
+  obtain ⟨hp, hcp⟩ := maximizing_period (A := A) (Or.inl rfl) (by simpa using h)
+  have hi : index A = 35 := by
+    have he := (orbit_spec A).2.2.2.2.1
+    omega
+  obtain ⟨K3, K4, K5, K7, hcomp, c3, c4, c5, c7, hall⟩ :=
+    e19_cycle_components hcp
+  obtain ⟨u, v, s, hfalse, hs, hr, hlarge⟩ :=
+    e19_critical_walk hp hcp hi (fun K hK => (hall K hK).1)
+  have hvals : ∀ K ∈ components A,
+      K.card = 3 ∨ K.card = 4 ∨ K.card = 5 ∨ K.card = 7 := by
+    intro K hK
+    rw [hcomp] at hK
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hK
+    rcases hK with rfl | rfl | rfl | rfl <;> omega
+  have hinj : ∀ K ∈ components A, ∀ L ∈ components A, K.card = L.card → K = L := by
+    intro K hK L hL he
+    rw [hcomp] at hK hL
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hK hL
+    rcases hK with rfl | rfl | rfl | rfl <;>
+      rcases hL with rfl | rfl | rfl | rfl <;> first | rfl | omega
+  obtain ⟨h57, hsize⟩ := e19_skeleton_generators hall hvals hinj hs hlarge
+  have hq : ∀ z ∈ s, z.1.card = 5 ∨ z.1.card = 7 := by
+    intro z hz
+    have hm := mem_skelGenerators.mpr ⟨z, hz, (hall _ (hs.2.1 z hz).1).1, rfl⟩
+    rw [h57, ← (hall _ (hs.2.1 z hz).1).2] at hm
+    simpa only [Finset.mem_insert, Finset.mem_singleton] using hm
+  obtain ⟨za, zb, rfl⟩ : ∃ za zb : Segment 19, s = [za, zb] := by
+    rcases s with _ | ⟨za, s⟩
+    · exact False.elim (hs.1 rfl)
+    rcases s with _ | ⟨zb, s⟩
+    · have ha := hq za (by simp)
+      simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil] at hsize
+      omega
+    rcases s with _ | ⟨zc, s⟩
+    · exact ⟨za, zb, rfl⟩
+    · have ha := hq za (by simp)
+      have hb := hq zb (by simp)
+      have hc := hq zc (by simp)
+      simp only [List.map_cons, List.sum_cons] at hsize
+      omega
+  have ma := hs.2.1 za (by simp)
+  have mb := hs.2.1 zb (by simp)
+  have m5 : K5 ∈ components A := by rw [hcomp]; simp
+  have m7 : K7 ∈ components A := by rw [hcomp]; simp
+  have hab : ((za.1 = K5 ∧ zb.1 = K7) ∨ (za.1 = K7 ∧ zb.1 = K5)) := by
+    have ha := hq za (by simp)
+    have hb := hq zb (by simp)
+    simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil] at hsize
+    rcases ha with ha | ha <;> rcases hb with hb | hb
+    · omega
+    · exact Or.inl ⟨hinj _ ma.1 _ m5 (by omega), hinj _ mb.1 _ m7 (by omega)⟩
+    · exact Or.inr ⟨hinj _ ma.1 _ m7 (by omega), hinj _ mb.1 _ m5 (by omega)⟩
+    · omega
+  have hedge : A za.2.2 zb.2.1 = true := by
+    simpa only [List.isChain_cons_cons, List.isChain_singleton, and_true] using hs.2.2.2
+  have hdistinct : za.1 ≠ zb.1 := by
+    intro he
+    rcases hab with ⟨ha, hb⟩ | ⟨ha, hb⟩
+    · have heq : K5.card = K7.card := congrArg Finset.card (ha.symm.trans (he.trans hb))
+      omega
+    · have heq : K7.card = K5.card := congrArg Finset.card (ha.symm.trans (he.trans hb))
+      omega
+  have hforward : ∀ x ∈ za.1, ∀ y ∈ zb.1, ∃ t, WalkIn A Finset.univ x y t := by
+    intro x hx y hy
+    obtain ⟨a, ha⟩ := comp_reach ma.1 hx ma.2.2
+    obtain ⟨b, hb⟩ := comp_reach mb.1 mb.2.1 hy
+    exact ⟨a + 1 + b, walk_append (walk_append ha (wl_one hedge)) hb⟩
+  have hreverse : ∀ y ∈ zb.1, ∀ x ∈ za.1, A y x = false := by
+    intro y hy x hx
+    rw [← Bool.not_eq_true]
+    intro hyx
+    have hxB := comp_closed mb.1 hy ⟨1, wl_one hyx⟩ (hforward x hx y hy)
+    exact Finset.disjoint_left.mp
+      ((components_partition (A := A)).2.1 _ ma.1 _ mb.1 hdistinct) hx hxB
+  have hu : u ∈ za.1 := by
+    have he := hr.1
+    simp only [List.head?_cons, Option.map_some, Option.some.injEq] at he
+    rw [← he]
+    exact ma.2.1
+  have hv : v ∈ zb.1 := by
+    have he := hr.2.1
+    simp only [List.getLast?_cons_cons, List.getLast?_singleton,
+      Option.map_some, Option.some.injEq] at he
+    rw [← he]
+    exact mb.2.2
+  have hcards : (za.1.card = 5 ∧ zb.1.card = 7) ∨
+      (za.1.card = 7 ∧ zb.1.card = 5) := by
+    rcases hab with ⟨ha, hb⟩ | ⟨ha, hb⟩
+    · exact Or.inl ⟨by rw [ha, c5], by rw [hb, c7]⟩
+    · exact Or.inr ⟨by rw [ha, c7], by rw [hb, c5]⟩
+  have hc : ∀ K ∈ components A, IsCycle A K := fun K hK =>
+    zero_defect_cycle hK (hall K hK).1 (hall K hK).2
+  refine ⟨K3, K4, K5, K7, hcomp, c3, c4, c5, c7,
+    hc K3 (by rw [hcomp]; simp), hc K4 (by rw [hcomp]; simp),
+    hc K5 (by rw [hcomp]; simp), hc K7 (by rw [hcomp]; simp), ?_⟩
+  refine ⟨za.1, zb.1, hab, ⟨za.2.2, ma.2.2, zb.2.1, mb.2.1, hedge, ?_⟩,
+    hreverse, ?_⟩
+  · intro y hy x hx he
+    have h0 := e19_bridge_alpha ma.1 mb.1 (hall _ ma.1).1 (hall _ mb.1).1
+      (hall _ ma.1).2 (hall _ mb.1).2 hcards hu hv ma.2.2 mb.2.1 hedge hfalse
+    have h1 := e19_bridge_alpha ma.1 mb.1 (hall _ ma.1).1 (hall _ mb.1).1
+      (hall _ ma.1).2 (hall _ mb.1).2 hcards hu hv hy hx he hfalse
+    exact ⟨(e19_alpha_injective ma.1 (hall _ ma.1).1 (hall _ ma.1).2).1
+      u hu y hy za.2.2 ma.2.2 (h1.1.trans h0.1.symm),
+      (e19_alpha_injective mb.1 (hall _ mb.1).1 (hall _ mb.1).2).2
+      v hv x hx zb.2.1 mb.2.1 (h1.2.trans h0.2.symm)⟩
+  · rintro ⟨y, hy, w, hw, x, hx, ⟨t, ht⟩, ⟨r, hwr⟩⟩
+    obtain ⟨a, ha⟩ := comp_reach ma.1 hu hy
+    obtain ⟨b, hb⟩ := comp_reach mb.1 hx hv
+    have huw : ∃ t, WalkIn A Finset.univ u w t := ⟨a + t, walk_append ha ht⟩
+    have hwv : ∃ t, WalkIn A Finset.univ w v t := ⟨r + b, walk_append hwr hb⟩
+    have hyes : boolPow A 34 u v = true := by
+      rcases Finset.mem_union.mp hw with hw | hw
+      · exact e19_detour_fills hall ma.1 mb.1 (by rw [hcomp]; simp)
+          hcards (Or.inl c3) hu hw hv huw hwv
+      · exact e19_detour_fills hall ma.1 mb.1 (by rw [hcomp]; simp)
+          hcards (Or.inr c4) hu hw hv huw hwv
+    rw [hfalse] at hyes
+    exact Bool.false_ne_true hyes
 private theorem cyc_surj {n : ℕ} {K : Finset (Fin n)} {f : Fin K.card → Fin n}
     (hinj : Function.Injective f) (hfK : ∀ i, f i ∈ K) (z : Fin n) (hz : z ∈ K) :
     ∃ a, f a = z := by
