@@ -11,9 +11,10 @@ public import DetermineA217990CorrectionDimension
 /-!
 # Determine A217990(20), with a correction at dimension 19: proofs of the statements of record
 
-The definitions and statements of `Challenge.lean`, restated verbatim and proved. This module does not
-import `Challenge`; the comparator checks that the statements and the definitions they use agree with
-`Challenge.lean`. Restate the definitions of `Challenge.lean` above the theorems.
+The statements of `Challenge.lean`, restated verbatim and proved. The definitions they use are
+restated in `DetermineA217990CorrectionDimension/Basic.lean`, which this module imports through the
+library; each proof is a bridge to the `*_dev` theorem of `Plan.lean`. This module does not import
+`Challenge`; the comparator checks that the statements and the definitions they use agree with it.
 -/
 
 @[expose] public section

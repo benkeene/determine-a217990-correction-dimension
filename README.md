@@ -12,7 +12,8 @@ Status: this file makes no claim about builds or checks. The commands that were 
 
 - `Challenge.lean` — statements of record (Mathlib-only imports, deliberate `sorry`s). The record section is
   rendered from `records.yaml`.
-- `Solution.lean` — restates the definitions and proves each statement of record; does not import `Challenge`.
+- `Solution.lean` — restates and proves each statement of record; does not import `Challenge`. The definitions
+  are restated in `DetermineA217990CorrectionDimension/Basic.lean`.
 - `DetermineA217990CorrectionDimension/` — the development library.
 - `records.yaml` — the ordered list of statements of record; `comparator.json` and `formalization.yaml`
   (`status.main_results`, `alignment.statements`) are rendered from it.
