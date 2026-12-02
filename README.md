@@ -2,8 +2,11 @@
 
 Determine A217990(20), with a correction at dimension 19 — a Lean 4 / Mathlib formalization.
 
-TODO (author): two or three sentences on what is proved. Status statements must point at a quoted row of
-`CORRESPONDENCE.md` §8 ("Build and audit record").
+For Boolean matrices with OR-AND multiplication let a(n) be the maximum, over all A in {0,1}^{n×n}, of the number |{A^t : t ≥ 1}| of distinct positive powers of A (OEIS A217990). The records state a(19) = 454 and a(20) = 455, each as a universal upper bound over all n × n Boolean matrices together with the explicit matrix of the proof of record (D_19, respectively D_20) attaining it.
+
+Statements of record (4): `DetermineA217990CorrectionDimension.num_powers_le_454_of_dim_19`, `DetermineA217990CorrectionDimension.num_powers_d19_eq_454`, `DetermineA217990CorrectionDimension.num_powers_le_455_of_dim_20`, `DetermineA217990CorrectionDimension.num_powers_d20_eq_455`. They are stated in `Challenge.lean` and proved in `Solution.lean`; `CORRESPONDENCE.md` maps them to the informal proof.
+
+Status: this file makes no claim about builds or checks. The commands that were run, the commit each ran on and their outputs are the rows of `CORRESPONDENCE.md` §8 ("Build and audit record").
 
 ## Layout
 
