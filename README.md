@@ -44,7 +44,38 @@ and `Astra-*` trailers. Agent reviews are advisory and are never treated as evid
 
 ## Palomar entry and citation
 
-No Palomar entry, version, registered commit or registry citation is recorded for this repository.
+Registered as [PALOMAR-2026-12-02-000005](https://palomar-registry.org/entry?id=PALOMAR-2026-12-02-000005), in one
+immutable version:
+
+- [version 1](https://palomar-registry.org/entry?id=PALOMAR-2026-12-02-000005&version=1), registered 2026-12-02 at commit
+  `3d579162ceb737bc376058e144ad629c06ec744f`; automated review: "No problems were identified."
+
+Palomar's mechanical verification (https://github.com/PalomarRegistry/PalomarSubmission/actions/runs/46955776008) checked
+the four statements of record with Comparator. The preflight of the same commit with the same pipeline
+(https://github.com/benkeene/determine-a217990-correction-dimension/actions/runs/46953671651) reports that the Lean
+default kernel, nanoda and con-ron accepted the solution, using only `propext`, `Classical.choice` and `Quot.sound`.
+The automated review (codex:gpt-6-sol) is not human peer review and not an endorsement.
+
+To cite version 1:
+
+```bibtex
+@misc{palomar-2026-12-02-000005-v1,
+  author = {Ben Keene},
+  title = {{Determine A217990(20), with a correction at dimension 19}},
+  year = {2026},
+  howpublished = {Palomar, PALOMAR-2026-12-02-000005 v1},
+  url = {https://palomar-registry.org/entry?id=PALOMAR-2026-12-02-000005&version=1},
+}
+```
+
+Commits on main after `3d57916` are not part of version 1.
+
+## OEIS
+
+Pending. An edit to [A217990](https://oeis.org/A217990) was proposed on 2026-12-02 (by Benjamin Keene): it corrects
+a(19) from 420 to 454 and adds a(20) = 455. It has not been reviewed or approved by the OEIS editors; until it is,
+the published entry lists a(19) = 420 and no a(20). The proposed edit is in the entry's
+[history](https://oeis.org/history?seq=A217990).
 
 ## Submission
 
