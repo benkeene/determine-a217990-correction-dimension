@@ -77,7 +77,7 @@ automation:
       framework: "conductor (Claude Code; Codex app-server for GPT-6 Astra)"
       tool_setup: "conductor auto: a Claude Opus job drafted the statements, their definitions and the initial metadata with `lake build` feedback in a scratch copy. A later model comparison assessed the four statements against an instruction-isolated reconstruction by GPT-6 Astra; proofs by conductor formalize (stream worktrees, lake build feedback, judge, gate)."
       cost:
-        wall_time: "about 10.5 hours, the sum over the 39 model jobs of the formalization run from each job's submission to its finish; the informal proof's run and idle time are not counted"
+        wall_time: "about 11.0 hours, the sum over the 48 model jobs of the formalization run from each job's submission to its finish; the informal proof's run and idle time are not counted"
         spend_usd: "subscription-based"
         hardware: "local machine plus API/subscription model access"
       prompting_notes: "Role prompts of conductor/prompts: statement_formalizer, statement_recon, lean_prover, adversary, reviewer."
@@ -87,7 +87,7 @@ automation:
 review:
   status: self-assessed
   reviewers:
-    - "Human review: No human review of CORRESPONDENCE.md, of the formal statements or of the proofs is recorded. No independent peer review. Automated review (conductor run 2026-12-01_determine-a217990-correction-dimension): 6 passes, each an adversary job and a reviewer job by GPT-6 Astra with a response by Claude Opus; latest reviewer verdicts meaning: ACCEPT_WITH_FIXES at commit 31814e28955e; trust: ACCEPT_WITH_FIXES at commit 31814e28955e; isolated statement reconstruction statement-recon-claim-0005-3 compared at commit 31814e28955e: every record AGREES"
+    - "Human review: Ben Keene read the four statements of record and the definitions they depend on in Challenge.lean (boolMul, boolPow, powerSet, numPowers, d19Arcs, D19, D20) and checked the witness matrices against docs/PROOF.md §8. No independent peer review. Automated review (conductor run 2026-12-01_determine-a217990-correction-dimension): 8 passes, each an adversary job and a reviewer job by GPT-6 Astra with a response by Claude Opus; latest reviewer verdicts meaning: ACCEPT at commit 64868fc9beec; trust: ACCEPT at commit 64868fc9beec; isolated statement reconstruction statement-recon-claim-0005-4 compared at commit 64868fc9beec: every record AGREES"
   notes: "Self-assessed. The automated passes read the statements of record, the Lean development, CORRESPONDENCE.md and docs/PROOF.md. Their verdicts are advisory, not evidence: the evidence is the Lean kernel checks recorded in CORRESPONDENCE.md §8; a comparator run counts only when §8 has a row for it. Human review is exactly what the reviewers entry states and nothing more."
 
 known_gaps: []
