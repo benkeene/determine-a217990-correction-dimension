@@ -6,7 +6,7 @@ For Boolean matrices with OR-AND multiplication let a(n) be the maximum, over al
 
 Statements of record (4): `DetermineA217990CorrectionDimension.num_powers_le_454_of_dim_19`, `DetermineA217990CorrectionDimension.num_powers_d19_eq_454`, `DetermineA217990CorrectionDimension.num_powers_le_455_of_dim_20`, `DetermineA217990CorrectionDimension.num_powers_d20_eq_455`. They are stated in `Challenge.lean` and proved in `Solution.lean`; `CORRESPONDENCE.md` maps them to the informal proof.
 
-Status: this file makes no claim about builds or checks. The commands that were run, the commit each ran on and their outputs are the rows of `CORRESPONDENCE.md` §8 ("Build and audit record").
+`CORRESPONDENCE.md` §8 records the commands, commits, outputs and judge's verdict supporting the status summarized below.
 
 ## Layout
 
@@ -33,15 +33,12 @@ conductor package check .               # records.yaml ↔ Challenge.lean ↔ co
 
 Pinned toolchain `leanprover/lean4:v4.35.0-rc3`, Mathlib `v4.35.0-rc3`. Never commit `.lake`.
 
-On a conductor host, skip `lake exe cache get`: there `.lake/packages` is a copy-on-write clone of the canonical
-prebuilt `.lake` (`conductor lean lake-clone`), and `./scripts/verify-comparator.sh` is left to CI (see
-`scripts/README.md`).
+On a conductor host, set `CANONICAL_LAKE` to the canonical prebuilt `.lake` directory and run `conductor lean lake-clone --from "$CANONICAL_LAKE" --to .` in place of `lake exe cache get`. This clones its `packages` subtree into `.lake/packages`. Run `lake build` for the project modules. CI runs `./scripts/verify-comparator.sh` as described in `scripts/README.md`.
 
 ## Who wrote what
 
 Ben Keene designed and ran the pipeline. What a person reviewed, and what no person reviewed, is stated in one
-place: the `review` block of `formalization.yaml`. The statements of record and definitions were drafted by a Claude Opus job (`formalization.yaml`, `tool_setup`). `CORRESPONDENCE.md` §7
-("Provenance") names, per declaration of the development, the model job and commit that supplied its proof, and gives plan materialization as the source of the four `Solution.lean` bridges; commits keep their `Co-Authored-By`
+place: the `review` block of `formalization.yaml`. A Claude Opus job drafted the statements of record and their seven definitions (`formalization.yaml`, `tool_setup`). `CORRESPONDENCE.md` §7 identifies the jobs and commits that supplied bodies for the development targets tracked by the run, and gives plan materialization as the source of the four `Solution.lean` bridges; commits keep their `Co-Authored-By`
 and `Astra-*` trailers. Agent reviews are advisory and are never treated as evidence. The evidence recorded here is the rows of
 `CORRESPONDENCE.md` §8: local Lean builds, axiom sweeps, `leanchecker` runs and the statement-fidelity comparison of `Challenge` with `Solution`. The comparator CI job is configured, but §8 records no run of it (NOT RUN), so no comparator result is claimed. Decisions of scope, promotion and submission are Ben Keene's.
 
@@ -52,7 +49,7 @@ No Palomar entry, version, registered commit or registry citation is recorded fo
 ## Submission
 
 Palomar submissions go through https://submit.palomar-registry.org/ with the full 40-character commit SHA.
-Before submitting, run `conductor package checklist .` and tick every item with a quoted output.
+Before submitting, run `conductor package checklist .` and complete its items with quoted outputs. Dispatch the `Palomar preflight` workflow for the exact submission commit and wait for its full-mode report to say `status: pass`.
 
 ## License
 

@@ -8,7 +8,7 @@ a(n) = max over A in {0,1}^{n×n} of |{A^t : t ≥ 1}|,
 
 > a(19) = 454 and a(20) = 455.
 
-The proof is by hand. No computation was run for this attempt. It relies on three external facts, all classical:
+The informal argument is by hand. Its two external bounds are (W) and (S).
 
 * **(W) Wielandt's theorem.** If B is a primitive m×m Boolean matrix (its digraph is strongly connected and
   the gcd of its cycle lengths is 1), then B^q = J (the all-ones matrix) for every q ≥ (m−1)²+1.
@@ -17,7 +17,7 @@ The proof is by hand. No computation was run for this attempt. It relies on thre
 * **(S) The general index bound.** The index of every n×n Boolean matrix is at most (n−1)²+1
   (stated for all Boolean matrices as Theorem 1, p. 1331, of P. Zajac and M. Jókay, “Computing Indexes and Periods of All Boolean Matrices Up to Dimension n = 8”, *Computing and Informatics* 31 (2012), 1329–1344, which cites Š. Schwarz, “Sums of powers of binary relations” (1974); the older attributions to Schwarz (1970) and Heap–Lynn (1966) have not been checked at theorem level). The discovery packet's CONTEXT.md
   uses this bound together with the period bound to get its a(20) ≤ 781 = 362 + 420 − 1.
-* Elementary facts about directed graphs and eventually periodic sequences, which are proved below where they are used.
+* **Internal arguments.** The elementary graph and periodicity facts are proved below where they are used.
 
 *Relation to the computational evidence.* This proof does not depend on the experiment
 `2026-12-01_c0005-determine-a217990-20-with-a-correction-at`, and no step below relies on its PASS. That
@@ -43,7 +43,7 @@ not check the structural argument. The following history is the informal packet'
    Lemma 4 applied to S/g: every missing multiple of g is < g·(min(S)/g)(max(S)/g) = min(S)·max(S)/g.
    The certificate of record was produced by the unpatched script and was not regenerated. It is still correct.
    Every certificate row has S ⊆ {1, 3, 4, 5, 7} and is either a singleton, with no missing multiple, or has
-   gcd 1. On such rows "+ g" and "+ 1" agree, and by Lemma 5(b) every missing multiple is ≤ 23 < 300.
+   gcd 1. Singleton rows have no missing multiple to adjust. On the other rows g = 1, so "+ g" and "+ 1" agree, and by Lemma 5(b) every missing multiple is ≤ 23 < 300.
    `PRODUCER_PATCH.md` records that a re-run of the patched script differs from the certificate only in three
    timing fields. This proof uses neither version of the producer. Every Frobenius-type value used here is justified
    by hand, by Lemmas 4–5 and the explicit calculations given where the value is used.
@@ -109,7 +109,7 @@ and both results are closed walks at v_0. Put w in V_i where i is that common re
 sends V_i to V_{i+1}.
 (3) Every walk of length dq that starts in V_i is in V_i at each time that is a multiple of d. So it is a
 concatenation of q walks of length d from V_i to V_i, which gives the identity. For u, w ∈ V_i, strong
-connectivity gives a walk u→w in K. Its length is ≡ 0 (mod d), so it is a walk in the digraph of B_i, and B_i is
+connectivity gives a walk u→w in K. Its length is ≡ 0 (mod d), so grouping its arcs into blocks of d gives a walk from u to w in the digraph of B_i. Thus B_i is
 strongly connected. The closed walks of B_i at u are the closed walks of K at u with lengths divided by d.
 By (1) their gcd is 1.
 (4) If s = d, every class is a single vertex v_i. The only possible arcs are v_i→v_{i+1}, and each must be
@@ -196,7 +196,7 @@ In each case a run of a_min consecutive members gives the bound.
 ## 4. Walk skeletons and the index bound
 
 **Lemma 6 (skeleton decomposition).** *Hypotheses:* ω is a walk in D from u to v.
-*Conclusions:* ω meets each strong component in one contiguous block of times. Consequently ω is determined by:
+*Conclusions:* For each strong component visited by ω, its visits form one contiguous block of times. Consequently ω is determined by:
 - distinct components K_0, …, K_m (K_0 ∋ u, K_m ∋ v);
 - vertices x_i, y_i ∈ K_i, with x_0 = u and y_m = v;
 - arcs y_i → x_{i+1} (0 ≤ i < m), called bridges;
@@ -245,7 +245,7 @@ the same skeleton give a walk of length t. ∎
 
 Two consequences are used repeatedly.
 
-* (7a) Every T*(σ) is at most |V(σ)| + Σ_{K: j_K ≥ 1} max(β_K, 0) + F_σ⁺, by Lemma 3(a). Also
+* (7a) For N(σ) ≠ ∅, T*(σ) is at most |V(σ)| + Σ_{K_i ∈ N(σ): j_{K_i} ≥ 1} max(β_{K_i}(x_i,y_i), 0) + F_σ⁺, by Lemma 3(a). Also
   |V(σ)| ≤ n − Σ_{K nontrivial, K ∉ σ} s_K.
 * (7b) **Crude bound.** T*(D) ≤ n + Σ_{K: j_K ≥ 1} d_K(j_K²+1) + ⌊n²/4⌋.
   This holds because F_σ⁺ = 0 if |N(σ)| = 1, and otherwise F_σ < d_min d_max (Lemma 5(a)). Those two values come
@@ -283,7 +283,7 @@ For integers ≥ 2 a product is at least the sum, so
   prime ≥ 11 has sum ≥ 21.
 * *Five or more factors:* the sum is ≥ 28.
 
-Discarding the values with π = 20 gives the list for n ≤ 19. ∎
+Discarding the values with π = 20 and retaining only p′ > 130 gives the stated list for n ≤ 19. ∎
 
 ---
 
@@ -307,8 +307,8 @@ component on one vertex is a loop. ∎
 *Proof.* In each case of Lemma 9, every nontrivial component has β ≤ 0: cycles and loops by Lemma 3(a), and the
 j = 1 component by Lemma 3(b). So T*(σ) ≤ |V(σ)| + F_σ⁺.
 
-Let S = N(σ). Every component of the four that is not in S has s ≥ d, so |V(σ)| ≤ n − Σ_{q ∉ S} q. If S contains a
-loop, then F_S = −1 and T*(σ) ≤ n. Otherwise S ⊆ {3,4,5,7}. Using Lemma 5(b), the bound n − Σ_{q∉S} q + F_S⁺ is:
+For N(σ) ≠ ∅ let S = {d_K : K ∈ N(σ)}. Each omitted K_q has at least q vertices, so |V(σ)| ≤ n − Σ_{q ∉ S} q, where q ranges over {3,4,5,7} here and in the table below.
+If 1 ∈ S, then F_S = −1 and T*(σ) ≤ n. Otherwise S ⊆ {3,4,5,7}. Using Lemma 5(b), the bound n − Σ_{q∉S} q + F_S⁺ is:
 
 | S | n − Σ_{q∉S} q | F_S⁺ ≤ | bound |
 |---|---|---|---|
@@ -338,7 +338,7 @@ So T* ≤ n + 16, and Lemma 7 gives N(A) ≤ n + 16 + 420 − 1. ∎
 - d_K ≤ s_K − 1 ≤ n − 1 for each such K.
 - Σ_{j_K≥1}(j_K²+1) ≤ (Σ j_K)² + 1 ≤ Δ² + 1, because (a²+1) + (b²+1) ≤ (a+b)² + 1 for a, b ≥ 1.
 
-So Σ_{j_K≥1} d_K(j_K²+1) ≤ d*(Δ²+1), where d* is the largest d_K over components with j_K ≥ 1. Note that if
+So Σ_{j_K≥1} d_K(j_K²+1) ≤ d*(Δ²+1), where d* is the largest d_K over components with j_K ≥ 1, or 0 if there are no such components. Note that if
 j_K ≥ 1, then
 
 > (†) d_K + 1 + Σ{q^a ‖ p′ : q^a ∤ d_K} ≤ n,
@@ -437,7 +437,7 @@ distinct. ∎
 3. *Stronger statement: p = p′ for every Boolean matrix.* Let K be a nontrivial strong component and x ∈ K.
    Every closed walk at x stays in K (Lemma 6), so the set of t ≥ 1 with (A^t)_{xx} = 1 is the set of closed-walk
    lengths at x. It is closed under addition and has gcd d_K (Lemma 2(1)), so it consists of multiples of d_K and
-   (by Lemma 4, applied to finitely many generators with gcd d_K) contains every sufficiently large multiple of
+   (by Lemma 4, applied to a finite set of closed-walk lengths with gcd d_K after dividing those lengths by d_K) contains every sufficiently large multiple of
    d_K. Take t ≥ k a large multiple of d_K. Then (A^{t+p})_{xx} = (A^t)_{xx} = 1, so d_K | t + p and d_K | p.
    Hence p′ | p, and with Lemma 7 (p | p′), p = p′. Consequences for n ∈ {19, 20}: the achievable values of
    p′ in the range of Proposition 12 are at most 91 for n = 20 (7·13; 92, 93, 94 have π > 20) and at most 126 for

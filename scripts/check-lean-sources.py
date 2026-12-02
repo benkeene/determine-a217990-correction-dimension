@@ -2,8 +2,8 @@
 """Non-executing check of Palomar's Lean source rules (minimal local stand-in for the
 PalomarTemplate checker of the same name).
 
-* every regular `.lean` file outside `.git`/`.lake` uses the module system: the first
-  non-comment token is `module` (ordinary comments may precede it);
+* outside `.git`/`.lake`, the header check requires `module` after leading whitespace
+  and ordinary comments. It exempts files named `lakefile.lean` and rejects a leading `/-!`.
 * no `.lean` symbolic links;
 * at most 10,000 physical lines per file; `Challenge.lean` at most 1,000 lines and 100 KiB.
 """
