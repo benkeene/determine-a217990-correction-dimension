@@ -35,8 +35,8 @@ def boolMul {n : ℕ} (A B : Matrix (Fin n) (Fin n) Bool) : Matrix (Fin n) (Fin 
 /-- `boolPow A t` is the `t`-th power `A^t` of the Boolean matrix `A` under the OR-AND product
 `boolMul`. Convention: `boolPow A 0` is the identity Boolean matrix (`true` exactly on the diagonal)
 and `boolPow A (t + 1) = boolMul (boolPow A t) A`, so `boolPow A 1 = A`, `boolPow A 2 = A·A`, and so
-on. The exponent `0` is only the base of the recursion: the identity is not counted among the powers
-of `A` (see `powerSet`). -/
+on. The exponent `0` is only the base of the recursion: `powerSet` collects the powers with exponent
+`t ≥ 1`, so the identity is counted exactly when it equals some positive power of `A`. -/
 def boolPow {n : ℕ} (A : Matrix (Fin n) (Fin n) Bool) : ℕ → Matrix (Fin n) (Fin n) Bool
   | 0 => fun i j => decide (i = j)
   | t + 1 => boolMul (boolPow A t) A

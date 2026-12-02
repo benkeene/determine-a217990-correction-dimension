@@ -53,14 +53,16 @@ Conventions.
 * `numPowers A` is the cardinality `Set.ncard (powerSet A)`. The set lies in a finite type, so this
   is its true cardinality, never the junk value 0 that `ncard` gives for infinite sets.
 
-Not formalized. The intermediate results of PROOF.md are not stated as records. These include the
-index bound of Lemma 7, the period analysis of Lemma 8 and Propositions 10–12, and the classical
-inputs that PROOF.md cites: Wielandt's bound for primitive matrices, and the Schwarz / Heap–Lynn
+Not statements of record. The intermediate results of PROOF.md are not stated as records. These
+include the index bound of Lemma 7, the period analysis of Lemma 8 and Propositions 10–12, and the
+classical inputs that PROOF.md cites: Wielandt's bound for primitive matrices, and the general
 index bound (n−1)²+1. Nor are the stronger statements in PROOF.md's remarks: p = p′ for every
 Boolean matrix (Remark 3), the classification of the extremizers at n = 19 (Remark 4), the other
-extremizer at n = 20 described in Remark 2, and a(n) ≥ n + 435 for every n ≥ 19 (Remark 5). The
-attainment records say that D_19 and D_20 are extremizers. They do not say that they are the only
-ones. No value of a(n) for n other than 19 and 20 is stated.
+extremizer at n = 20 described in Remark 2, and a(n) ≥ n + 435 for every n ≥ 19 (Remark 5). All
+of these are proved in `DetermineA217990CorrectionDimension/Plan.lean` (see CORRESPONDENCE.md §5),
+as auxiliary theorems that are not records. The attainment records say that D_19 and D_20 are
+extremizers. They do not say that they are the only ones. No value of a(n) for n other than 19
+and 20 is stated.
 The record section below is generated from `records.yaml` by `conductor package render`; its order is the
 order of `comparator.json` and of `formalization.yaml` (`status.main_results`, `alignment.statements`).
 -/

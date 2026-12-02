@@ -10,9 +10,9 @@ public import DetermineA217990CorrectionDimension.Basic
 /-!
 # Determine A217990(20), with a correction at dimension 19: the Lean plan
 
-The planner's development: definitions and lemmas of `docs/PROOF.md`, with `sorry` bodies, and the
+The development: the definitions and lemmas of `docs/PROOF.md`, all proved (no `sorry`), and the
 statements of record restated as `*_dev` theorems. `Solution.lean` bridges each record to its
-`*_dev` counterpart.
+`*_dev` counterpart. The lemmas here are auxiliary theorems, not statements of record.
 -/
 
 @[expose] public section
@@ -1332,6 +1332,7 @@ theorem primitive_class_block (hK : K ∈ components A) (h : Active A K)
   omega
 
 -- PROOF 101-116. Induced directed cycle: an enumeration, exactly successor arcs.
+-- For `K = ∅` the predicate holds vacuously; every use below has `K` nonempty.
 def IsCycle (A : Matrix (Fin n) (Fin n) Bool) (K : Finset (Fin n)) :
     Prop :=
   ∃ f : Fin K.card → Fin n, Function.Injective f ∧ (∀ i, f i ∈ K) ∧
