@@ -23,7 +23,7 @@ namespace Plan
 
 attribute [local instance] Classical.propDecidable
 
--- PROOF 64-75. Zero-length walks are allowed; all vertices lie in K.
+-- PROOF 64-66,118-121. Zero-length walks are allowed; all vertices lie in K.
 def WalkIn {n : ℕ} (A : Matrix (Fin n) (Fin n) Bool)
     (K : Finset (Fin n)) (x y : Fin n) (t : ℕ) : Prop :=
   ∃ f : ℕ → Fin n, f 0 = x ∧ f t = y ∧ (∀ i ≤ t, f i ∈ K) ∧
@@ -278,7 +278,7 @@ theorem count_of_injective {b : ℕ}
   unfold numPowers
   omega
 
--- PROOF 13-19. External inputs, to be proved, not assumed.
+-- PROOF 13-19. The informal proof cites these two bounds. This section proves `wielandt` and `general_index_bound`.
 private theorem wl_sub {n : ℕ} {A : Matrix (Fin n) (Fin n) Bool} {K : Finset (Fin n)}
     {f : ℕ → Fin n} {t : ℕ} (hK : ∀ i ≤ t, f i ∈ K) (hA : ∀ i < t, A (f i) (f (i + 1)) = true)
     {i j : ℕ} (hij : i ≤ j) (hj : j ≤ t) : WalkIn A K (f i) (f j) (j - i) :=
@@ -1372,7 +1372,7 @@ theorem zero_defect_cycle (hK : K ∈ components A) (h : Active A K)
     rw [← this]
     exact hfz
 
--- PROOF 118-123. Least start of a full cyclicity arithmetic progression.
+-- PROOF 118-123. Least start of a full cyclicity arithmetic progression of internal walk lengths when one exists, and 0 otherwise.
 noncomputable def alpha (A : Matrix (Fin n) (Fin n) Bool)
     (K : Finset (Fin n)) (x y : Fin n) : ℕ :=
   sInf {a | ∀ q : ℕ, WalkIn A K x y (a + cyclicity A K * q)}
@@ -1890,7 +1890,7 @@ theorem frobenius_product_bound {S : Finset ℕ} (hS : S.Nonempty)
   · have : (0 : ℤ) < a * b := by positivity
     omega
 
--- PROOF 177-191. Eleven upper bounds in table order; the singleton 1 convention.
+-- PROOF 177-192. Eleven upper bounds in table order, the value −1 whenever 1 ∈ S, and the gaps 4, 13 and 23 for generators 5 and 7.
 private theorem frob_le {S : Finset ℕ} {c : ℕ} (h : ∀ t : ℕ, c < t → t ∈ Generated S) :
     frobenius S ≤ c := by
   unfold frobenius
@@ -2250,7 +2250,7 @@ theorem threshold_spec :
   have hbdd := hfin.bddAbove
   exact ⟨le_csSup hbdd (Or.inl rfl), fun s hs hS => le_csSup hbdd (Or.inr ⟨s, hs, hS, rfl⟩)⟩
 
--- PROOF 231-244; also the skeleton-specific form used in 464-477.
+-- PROOF 231-244; also the skeleton-specific form used in 465-478.
 private noncomputable def skelBase {n : ℕ} (A : Matrix (Fin n) (Fin n) Bool)
     (s : List (Segment n)) : ℕ :=
   ((s.filter (fun z => decide (Active A z.1))).map (fun z => alpha A z.1 z.2.1 z.2.2)).sum
@@ -3518,7 +3518,7 @@ theorem upper_bound (hn : n = 19 ∨ n = 20) :
       · have := other_period_count (A := A) (Or.inl ⟨rfl, by omega, h420⟩)
         omega
 
--- PROOF 383-406. Full cycle blocks, and natural nonnegative offsets.
+-- PROOF 383-410. Shifted diagonal entries give the exponent residues. Bit-row checks establish the offset formulas and separate powers 420 steps apart.
 private def stepR : List ℕ → ℕ → ℕ
   | [], _ => 0
   | r :: R, m => (if m % 2 = 1 then r else 0) ||| stepR R (m / 2)
@@ -3791,7 +3791,7 @@ theorem witness_injective20 : Set.InjOn (boolPow D20) (Set.Icc 1 455) :=
   injOn_of_sep (by norm_num) (fun _ _ h => witness_residues20 h)
     (fun t h1 h2 => witness_separates20 (by rw [Finset.mem_Icc]; omega))
 
--- PROOF 436-441. Finite generation is an explicit intermediate obligation.
+-- PROOF 437-442. A finite set of positive closed-walk lengths witnesses the cyclicity as its gcd. Eventual occurrence of all sufficiently large multiples gives the period identity.
 theorem finite_closed_gcd (hK : K ∈ components A) (h : Active A K) (hx : x ∈ K) :
     ∃ S : Finset ℕ, S.Nonempty ∧ S.gcd id = cyclicity A K ∧
       ∀ t ∈ S, 0 < t ∧ WalkIn A K x x t := by
@@ -3822,7 +3822,7 @@ private theorem cyclePeriod_dvd_period {n : ℕ} (A : Matrix (Fin n) (Fin n) Boo
 theorem exact_period (hn : 1 ≤ n) : period A = cyclePeriod A :=
   Nat.dvd_antisymm (structural_count hn).2 (cyclePeriod_dvd_period A)
 
--- PROOF 488-501. Labels 0..18 as D19; tail 19,20,..,18+l leading to 7.
+-- PROOF 489-502. Labels 0..18 as D19; tail 19,20,..,18+l leading to 7.
 def tailMatrix (l : ℕ) : Matrix (Fin (19 + l)) (Fin (19 + l)) Bool :=
   fun i j => decide ((i.val, j.val) ∈ d19Arcs ∨
     (19 ≤ i.val ∧ i.val + 1 < 19 + l ∧ j.val = i.val + 1) ∨
@@ -4269,7 +4269,7 @@ theorem tail_exact (l : ℕ) :
   rw [he, hper]
   omega
 
--- PROOF 442-445. Sharpened small-period bounds and necessity of period 420.
+-- PROOF 442-446. Sharpened small-period bounds and necessity of period 420.
 theorem sharp_small_count
     (hr : (n = 20 ∧ cyclePeriod A ≤ 94) ∨ (n = 19 ∧ cyclePeriod A ≤ 130)) :
     numPowers A ≤ if n = 19 then 450 else 452 := by
@@ -4340,7 +4340,7 @@ theorem maximizing_period (hn : n = 19 ∨ n = 20) (hN : numPowers A = n + 435) 
         omega
   exact ⟨(exact_period hn1).trans hcp, hcp⟩
 
--- PROOF 446-483. Exact condition (i)-(ii), including either bridge orientation.
+-- PROOF 447-484. Exact condition (i)-(ii), including either bridge orientation.
 def Extremal19 (A : Matrix (Fin 19) (Fin 19) Bool) : Prop :=
   ∃ K3 K4 K5 K7 : Finset (Fin 19),
     components A = {K3, K4, K5, K7} ∧
@@ -5057,7 +5057,7 @@ theorem extremal19_iff (A : Matrix (Fin 19) (Fin 19) Bool) :
     numPowers A = 454 ↔ Extremal19 A :=
   ⟨extremal19_necessity, extremal19_sufficiency⟩
 
--- PROOF 429-435. Four cycles, no direct 11-to-12 bridge; add 11-to-19,
+-- PROOF 430-436. Four cycles, no direct 11-to-12 bridge; add 11-to-19,
 -- 19-to-8 and 19-to-12.
 def enlarged20 : Matrix (Fin 20) (Fin 20) Bool :=
   fun i j => decide (((i.val, j.val) ∈ d19Arcs ∧ (i.val, j.val) ≠ (11, 12)) ∨
@@ -5130,7 +5130,7 @@ theorem enlarged20_period : cyclePeriod enlarged20 = 420 := by
 theorem enlarged20_exact :
     numPowers enlarged20 = 455 ∧ index enlarged20 = 36 ∧ period enlarged20 = 420 :=
   enlarged_exact_aux
--- PROOF 452-457. D19 plus 11-to-0 and 2-to-12; retain 11-to-12.
+-- PROOF 453-458. D19 plus 11-to-0 and 2-to-12; retain 11-to-12.
 def detour19 : Matrix (Fin 19) (Fin 19) Bool :=
   fun i j => decide ((i.val, j.val) ∈ d19Arcs ∨ (i.val, j.val) = (11, 0) ∨
     (i.val, j.val) = (2, 12))
@@ -5180,7 +5180,7 @@ theorem detour19_exact :
     numPowers detour19 = 440 ∧ index detour19 = 21 ∧ period detour19 = 420 :=
   detour_exact_aux
 
--- PROOF 485-487. Necessary condition only; no classification at dimension 20.
+-- PROOF 486-488. Necessary condition only; no classification at dimension 20.
 private theorem critical20_beta_nontrivial {A : Matrix (Fin 20) (Fin 20) Bool}
     {K : Finset (Fin 20)} {x y : Fin 20}
     (hK : K ∈ components A) (hact : Active A K)

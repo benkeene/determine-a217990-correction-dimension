@@ -23,7 +23,7 @@ classification:
   msc2020: ["15B34", "05C20", "20M10"]
 
 status:
-  scope: "Stated as records: the upper bounds a(19) ≤ 454 and a(20) ≤ 455 over all Boolean matrices of those sizes (PROOF.md Proposition 13), and that PROOF.md's explicit matrices D_19 and D_20 attain them (PROOF.md Proposition 14 and the §9 Theorem). Not formalized as records: the intermediate lemmas of PROOF.md (strong-component structure, the index bound of Lemma 7, the period analysis of Lemma 8 and Propositions 10–12); the classical inputs PROOF.md cites, namely Wielandt's theorem and the Schwarz / Heap–Lynn index bound, which a proof of the records must establish or avoid; the stronger remarks (p = p′ for all Boolean matrices, the classification of extremizers at n = 19, the other n = 20 extremizer of Remark 2, and a(n) ≥ n + 435 for n ≥ 19); uniqueness of the extremizers; and any value of a(n) for n other than 19 and 20."
+  scope: "Stated as records: the upper bounds a(19) ≤ 454 and a(20) ≤ 455 over all Boolean matrices of those sizes (PROOF.md Proposition 13), and that PROOF.md's explicit matrices D_19 and D_20 attain them (PROOF.md Proposition 14 and the §9 Theorem). Not formalized as records: the intermediate lemmas of PROOF.md (strong-component structure, the index bound of Lemma 7, the period analysis of Lemma 8 and Propositions 10–12); the classical inputs PROOF.md cites, namely Wielandt's theorem and the general index bound stated by Zajac and Jókay (2012), Theorem 1, p. 1331, citing Schwarz (1974). The historical Schwarz and Heap–Lynn attributions have not been independently checked at theorem level here. Plan.lean proves both classical inputs as auxiliary theorems; the stronger remarks (p = p′ for all Boolean matrices, the classification of extremizers at n = 19, the other n = 20 extremizer of Remark 2, and a(n) ≥ n + 435 for n ≥ 19); uniqueness of the extremizers; and any value of a(n) for n other than 19 and 20."
   sorry_count: 4
   sorry_in_definitions: 0
   axioms: ["Classical.choice", "Quot.sound", "propext"]
@@ -34,40 +34,37 @@ status:
     - "DetermineA217990CorrectionDimension.num_powers_d20_eq_455"
 
 fidelity:
-  divergences: "(1) The equalities a(19) = 454 and a(20) = 455 are each split into two records, a universal upper bound and an attained lower bound. No function a(n) is defined. The two records together imply the equality. (2) The attainment records name the witness: they state numPowers D19 = 454 and numPowers D20 = 455 for PROOF.md's matrices D_19 and D_20, not merely that some matrix attains the bound. This is stronger than the bare \"a(n) ≥ value\" that CLAIM.md's equality needs, and it is exactly what PROOF.md proves (§8 Proposition 14 computes N(D_19) = 454 and N(D_20) = 455; the §9 Theorem says the maximum is attained by D_19, respectively D_20). The existential form follows immediately. The vertex labelling of D_19 and D_20 (C_3 on 0–2, C_4 on 3–6, C_5 on 7–11, C_7 on 12–18, bridge 11→12, extra vertex 19 with arc 19→7) is a choice, since PROOF.md does not fix labels; relabelling conjugates by a permutation matrix and leaves the number of powers unchanged. (3) Modelling: 0/1 matrices are `Matrix (Fin n) (Fin n) Bool`. The OR-AND product is a hand-written definition (`boolMul`), not Mathlib's matrix multiplication. The count |{A^t : t ≥ 1}| is `Set.ncard` of a set that lies in a finite type, so the count is exact. None of these choices changes the meaning of the statements."
+  divergences: "(1) The equalities a(19) = 454 and a(20) = 455 are each split into two records, a universal upper bound and an attained lower bound. No function a(n) is defined. The two records together imply the equality. (2) The attainment records name the witness: they state numPowers D19 = 454 and numPowers D20 = 455 for PROOF.md's matrices D_19 and D_20, not merely that some matrix attains the bound. This is stronger than the bare \"a(n) ≥ value\" that CLAIM.md's equality needs, and it is exactly what PROOF.md proves (§8 Proposition 14 proves N(D_19) ≥ 454 and N(D_20) ≥ 455; the §9 Theorem says the maximum is attained by D_19, respectively D_20). The existential form follows immediately. The vertex labelling of D_19 and D_20 (C_3 on 0–2, C_4 on 3–6, C_5 on 7–11, C_7 on 12–18, bridge 11→12, extra vertex 19 with arc 19→7) is a choice, since PROOF.md does not fix labels; relabelling conjugates by a permutation matrix and leaves the number of powers unchanged. (3) Modelling: 0/1 matrices are `Matrix (Fin n) (Fin n) Bool`. The OR-AND product is a hand-written definition (`boolMul`), not Mathlib's matrix multiplication. The count |{A^t : t ≥ 1}| is `Set.ncard` of a set that lies in a finite type, so the count is exact. None of these choices changes the meaning of the statements."
 
 sources:
   - title: "Determine A217990(20), with a correction at dimension 19 (claim_0005, proof of record)"
     authors: ["Ben Keene"]
-    # the registry reads an informal proof written before the Lean work as a source the development formalizes
-    # (type other, relationship formalizes), not as an original-proof (claim_0003's registration was refused
-    # over it, 2026-11-27). The paper or problem list the question comes from is a second entry, relationship
-    # background, with its id.
+    # This entry identifies the informal proof of record for claim_0005.
     type: "other"
     relationship: formalizes
-    note: "Informal proof of record: docs/PROOF.md, the PROOF.md of the VERIFIED claim packet claim_0005 (sha256 453bac981491b8f4), written by models and reviewed by models in the conductor prove pipeline (run 2026-12-01_prove-claim-0005)."
+    note: "Informal proof of record: docs/PROOF.md. It is the PROOF.md of the VERIFIED claim packet claim_0005, written by models and reviewed by models in the conductor prove pipeline (run 2026-12-01_prove-claim-0005), with prose corrections made in this repository after that verification: the scope sentence of Remark 2, the reference given for the index bound (S), and status sentences of the preamble (git log -- docs/PROOF.md). The packet file has sha256 453bac981491b8f43bf206daf2404078b028c609935d5553946533d87df00a52; that is not the hash of this amended copy."
 
 related_formalizations: []
 
 automation:
   methods:
     - method: agent
-      models: ["Claude Opus (Anthropic)", "GPT-6 Astra (OpenAI)"]
+      models: ["Claude Opus (Anthropic)", "GPT-6 Astra (OpenAI)", "Claude Fable 5.2 (Anthropic, prose and docstring revisions)"]
       framework: "conductor (Claude Code; Codex app-server for GPT-6 Astra)"
-      tool_setup: "conductor auto: the statements, definitions and this metadata were drafted by a Claude Opus job with `lake build` feedback in a scratch copy, then compared record by record with an isolated statement reconstruction by GPT-6 Astra before any proof work; proofs by conductor formalize (stream worktrees, lake build feedback, judge, gate)."
+      tool_setup: "conductor auto: the statements, definitions and this metadata were drafted by a Claude Opus job with `lake build` feedback in a scratch copy, and were later compared record by record with an instruction-isolated statement reconstruction by GPT-6 Astra; proofs by conductor formalize (stream worktrees, lake build feedback, judge, gate)."
       cost:
         wall_time: "about 9.8 hours, the sum over the 29 model jobs of the formalization run from each job's submission to its finish; the informal proof's run and idle time are not counted"
         spend_usd: "subscription-based"
         hardware: "local machine plus API/subscription model access"
       prompting_notes: "Role prompts of conductor/prompts: statement_formalizer, statement_recon, lean_prover, adversary, reviewer."
   spend_usd: "subscription-based"
-  notes: "Statements, definitions, proofs and prose are written by agents under conductor; agent agreement is never treated as evidence; the evidence is the Lean kernel and the CI comparator."
+  notes: "Statements, definitions, proofs and prose are written by agents under conductor; agent agreement is never treated as evidence. The evidence recorded is the rows of CORRESPONDENCE.md §8 (local Lean builds, axiom sweeps, leanchecker runs, statement-fidelity comparison). The comparator CI job is configured but §8 records no run of it (NOT RUN)."
 
 review:
   status: self-assessed
   reviewers:
     - "Human review: No human review of CORRESPONDENCE.md, of the formal statements or of the proofs is recorded. No independent peer review. Automated review (conductor run 2026-12-01_determine-a217990-correction-dimension): 4 passes, each an adversary job and a reviewer job by GPT-6 Astra with a response by Claude Opus; latest reviewer verdicts meaning: ACCEPT_WITH_FIXES at commit b9cc607be141; trust: ACCEPT_WITH_FIXES at commit b9cc607be141; isolated statement reconstruction statement-recon-claim-0005-2 compared at commit b9cc607be141: every record AGREES"
-  notes: "Self-assessed. The automated passes read the statements of record, the Lean development, CORRESPONDENCE.md and docs/PROOF.md. Their verdicts are advisory, not evidence: the evidence is the Lean kernel and the comparator (CORRESPONDENCE.md §8). Human review is exactly what the reviewers entry states and nothing more."
+  notes: "Self-assessed. The automated passes read the statements of record, the Lean development, CORRESPONDENCE.md and docs/PROOF.md. Their verdicts are advisory, not evidence: the evidence is the Lean kernel checks recorded in CORRESPONDENCE.md §8. The comparator CI job is configured but §8 records no run of it (NOT RUN). Human review is exactly what the reviewers entry states and nothing more."
 
 known_gaps: []
 
@@ -80,7 +77,7 @@ alignment:
       lean: "DetermineA217990CorrectionDimension.num_powers_le_454_of_dim_19"
       module: "Challenge (statement), Solution (proof)"
       status: "proved"
-    - source: "The bound a(19) ≤ 454 is attained, by PROOF.md's explicit matrix D_19: the 19 × 19 Boolean matrix `D19` (disjoint directed cycles 0→1→2→0, 3→4→5→6→3, 7→8→9→10→11→7, 12→13→⋯→18→12, plus the single bridge arc 11→12 from the 5-cycle to the 7-cycle) has exactly 454 distinct positive OR-AND powers, |{D19^t : t ≥ 1}| = 454. No hypotheses. In particular some 19 × 19 Boolean matrix has 454 distinct positive powers, so together with num_powers_le_454_of_dim_19 this is a(19) = 454, with the maximum attained by D_19. Renders PROOF.md §8 Proposition 14 (a(19) ≥ 454, proved by computing N(D_19) = 454) with the §9 Theorem (\"the maximum is attained by D_19\"). [PROOF.md §8 Proposition 14 and §9 Theorem (n = 19)]"
+    - source: "The bound a(19) ≤ 454 is attained, by PROOF.md's explicit matrix D_19: the 19 × 19 Boolean matrix `D19` (disjoint directed cycles 0→1→2→0, 3→4→5→6→3, 7→8→9→10→11→7, 12→13→⋯→18→12, plus the single bridge arc 11→12 from the 5-cycle to the 7-cycle) has exactly 454 distinct positive OR-AND powers, |{D19^t : t ≥ 1}| = 454. No hypotheses. In particular some 19 × 19 Boolean matrix has 454 distinct positive powers, so together with num_powers_le_454_of_dim_19 this is a(19) = 454, with the maximum attained by D_19. Renders PROOF.md §8 Proposition 14 (a(19) ≥ 454, proved by exhibiting 454 distinct powers of D_19) with the §9 Theorem, which uses Proposition 13 for the matching upper bound. [PROOF.md §8 Proposition 14 and §9 Theorem (n = 19)]"
       lean: "DetermineA217990CorrectionDimension.num_powers_d19_eq_454"
       module: "Challenge (statement), Solution (proof)"
       status: "proved"
@@ -88,7 +85,7 @@ alignment:
       lean: "DetermineA217990CorrectionDimension.num_powers_le_455_of_dim_20"
       module: "Challenge (statement), Solution (proof)"
       status: "proved"
-    - source: "The bound a(20) ≤ 455 is attained, by PROOF.md's explicit matrix D_20: the 20 × 20 Boolean matrix `D20` (D_19 on the vertices 0–18 plus one new vertex z = 19 and the single arc 19→7 into the 5-cycle) has exactly 455 distinct positive OR-AND powers, |{D20^t : t ≥ 1}| = 455. No hypotheses. In particular some 20 × 20 Boolean matrix has 455 distinct positive powers, so together with num_powers_le_455_of_dim_20 this is a(20) = 455, with the maximum attained by D_20. Renders PROOF.md §8 Proposition 14 (a(20) ≥ 455, proved by computing N(D_20) = 455) with the §9 Theorem (\"the maximum is attained by D_20\"). [PROOF.md §8 Proposition 14 and §9 Theorem (n = 20)]"
+    - source: "The bound a(20) ≤ 455 is attained, by PROOF.md's explicit matrix D_20: the 20 × 20 Boolean matrix `D20` (D_19 on the vertices 0–18 plus one new vertex z = 19 and the single arc 19→7 into the 5-cycle) has exactly 455 distinct positive OR-AND powers, |{D20^t : t ≥ 1}| = 455. No hypotheses. In particular some 20 × 20 Boolean matrix has 455 distinct positive powers, so together with num_powers_le_455_of_dim_20 this is a(20) = 455, with the maximum attained by D_20. Renders PROOF.md §8 Proposition 14 (a(20) ≥ 455, proved by exhibiting 455 distinct powers of D_20) with the §9 Theorem, which uses Proposition 13 for the matching upper bound. [PROOF.md §8 Proposition 14 and §9 Theorem (n = 20)]"
       lean: "DetermineA217990CorrectionDimension.num_powers_d20_eq_455"
       module: "Challenge (statement), Solution (proof)"
       status: "proved"

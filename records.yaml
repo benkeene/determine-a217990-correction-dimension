@@ -35,8 +35,8 @@ records:
       454 distinct positive OR-AND powers, |{D19^t : t ≥ 1}| = 454. No hypotheses. In particular
       some 19 × 19 Boolean matrix has 454 distinct positive powers, so together with
       num_powers_le_454_of_dim_19 this is a(19) = 454, with the maximum attained by D_19. Renders
-      PROOF.md §8 Proposition 14 (a(19) ≥ 454, proved by computing N(D_19) = 454) with the §9
-      Theorem ("the maximum is attained by D_19").
+      PROOF.md §8 Proposition 14 (a(19) ≥ 454, proved by exhibiting 454 distinct powers of D_19) with the §9
+      Theorem, which uses Proposition 13 for the matching upper bound.
     challenge_module: Challenge
     solution_module: Solution
     informal_ref: "PROOF.md §8 Proposition 14 and §9 Theorem (n = 19)"
@@ -60,8 +60,8 @@ records:
       |{D20^t : t ≥ 1}| = 455. No hypotheses. In particular some 20 × 20 Boolean matrix has 455
       distinct positive powers, so together with num_powers_le_455_of_dim_20 this is
       a(20) = 455, with the maximum attained by D_20. Renders PROOF.md §8 Proposition 14
-      (a(20) ≥ 455, proved by computing N(D_20) = 455) with the §9 Theorem ("the maximum is
-      attained by D_20").
+      (a(20) ≥ 455, proved by exhibiting 455 distinct powers of D_20) with the §9 Theorem,
+      which uses Proposition 13 for the matching upper bound.
     challenge_module: Challenge
     solution_module: Solution
     informal_ref: "PROOF.md §8 Proposition 14 and §9 Theorem (n = 20)"

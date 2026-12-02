@@ -27,7 +27,7 @@ lake exe cache get
 lake build
 python3 scripts/check-lean-sources.py
 ruby scripts/validate-formalization.rb
-./scripts/verify-comparator.sh          # Linux with bubblewrap; runs in CI (job "Check statement against solution")
+./scripts/verify-comparator.sh          # Linux with bubblewrap; configured as the CI job "Check statement against solution"; no run is recorded
 conductor package check .               # records.yaml ↔ Challenge.lean ↔ comparator.json ↔ formalization.yaml ↔ Solution.lean
 ```
 
@@ -40,14 +40,14 @@ prebuilt `.lake` (`conductor lean lake-clone`), and `./scripts/verify-comparator
 ## Who wrote what
 
 Ben Keene designed and ran the pipeline. What a person reviewed, and what no person reviewed, is stated in one
-place: the `review` block of `formalization.yaml`. The proofs and records were written by
-the agents named per declaration in `CORRESPONDENCE.md` §7 ("Provenance"); commits keep their `Co-Authored-By`
-and `Astra-*` trailers. Agent agreement is never treated as evidence; the evidence is the Lean kernel and the
-CI comparator. Decisions of scope, promotion and submission are Ben Keene's.
+place: the `review` block of `formalization.yaml`. The statements of record and definitions were drafted by a Claude Opus job (`formalization.yaml`, `tool_setup`). `CORRESPONDENCE.md` §7
+("Provenance") names, per declaration of the development, the model job and commit that supplied its proof, and gives plan materialization as the source of the four `Solution.lean` bridges; commits keep their `Co-Authored-By`
+and `Astra-*` trailers. Agent reviews are advisory and are never treated as evidence. The evidence recorded here is the rows of
+`CORRESPONDENCE.md` §8: local Lean builds, axiom sweeps, `leanchecker` runs and the statement-fidelity comparison of `Challenge` with `Solution`. The comparator CI job is configured, but §8 records no run of it (NOT RUN), so no comparator result is claimed. Decisions of scope, promotion and submission are Ben Keene's.
 
 ## Palomar entry and citation
 
-TODO: filled after registration (entry id, version, pinned commit, citation).
+No Palomar entry, version, registered commit or registry citation is recorded for this repository.
 
 ## Submission
 

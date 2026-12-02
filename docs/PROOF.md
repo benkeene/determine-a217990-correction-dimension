@@ -1,7 +1,7 @@
 # Proof
 
-**Proof of record.** PROOF.md held no candidate proof by Astra when this attempt began, so there is no
-section "Astra's independent proof". The proof of record is the Opus proof below.
+**Proof of record.** The informal proof of record below is the Opus proof from the conductor prove run
+`2026-12-01_prove-claim-0005` for claim_0005.
 
 **Result proved.** For OR–AND Boolean matrices, with
 a(n) = max over A in {0,1}^{n×n} of |{A^t : t ≥ 1}|,
@@ -15,14 +15,14 @@ The proof is by hand. No computation was run for this attempt. It relies on thre
   (H. Wielandt, Math. Z. 52 (1950); proofs in Dulmage–Mendelsohn, Illinois J. Math. 8 (1964), and in
   Brualdi–Ryser, *Combinatorial Matrix Theory*, §3.5.)
 * **(S) The general index bound.** The index of every n×n Boolean matrix is at most (n−1)²+1
-  (Š. Schwarz, Czechoslovak Math. J. 20 (1970); Heap–Lynn, SIAM J. Appl. Math. 14 (1966)). CONTEXT.md
+  (stated for all Boolean matrices as Theorem 1, p. 1331, of P. Zajac and M. Jókay, “Computing Indexes and Periods of All Boolean Matrices Up to Dimension n = 8”, *Computing and Informatics* 31 (2012), 1329–1344, which cites Š. Schwarz, “Sums of powers of binary relations” (1974); the older attributions to Schwarz (1970) and Heap–Lynn (1966) have not been checked at theorem level). The discovery packet's CONTEXT.md
   uses this bound together with the period bound to get its a(20) ≤ 781 = 362 + 420 − 1.
 * Elementary facts about directed graphs and eventually periodic sequences, which are proved below where they are used.
 
 *Relation to the computational evidence.* This proof does not depend on the experiment
 `2026-12-01_c0005-determine-a217990-20-with-a-correction-at`, and no step below relies on its PASS. That
 experiment's verifier checks the two explicit witnesses and some finite arithmetic tables. It states that it does
-not check the structural argument. The following points keep this proof apart from the computation's history:
+not check the structural argument. The following history is the informal packet's account. The experiment files, audit transcript, discovery context and evidence summary named here are external to this repository. The local Lean checks are recorded in §8 of `CORRESPONDENCE.md`.
 1. The earlier methodology audit (transcript `20261201T075649_methodology_auditor_claim_0005_audit-1.md`) was
    recorded as INCOMPLETE for one reason: the experiment README was missing from its packet. On manual review it
    accepted the written argument in the experiment's PLAN.md. It did not leave a proof obligation open. The README
@@ -53,7 +53,7 @@ not check the structural argument. The following points keep this proof apart fr
    corrected both. CONTEXT.md now says that the upper bounds are proved here (Propositions 10–13). The evidence
    summary now attributes INCOMPLETE only to the missing README (item 1).
 
-(S) is needed only for matrices whose "cycle period" p′ (defined in §1) is small: p′ ≤ 94 for n = 20 and
+(S) is needed only for matrices whose "cycle period" p′ (defined in §0) is small: p′ ≤ 94 for n = 20 and
 p′ ≤ 130 for n = 19. Every case with a large period, including the extremal one, is handled by
 Lemma 7 below (with Lemmas 2–6), which is proved here in full and uses only (W).
 
@@ -424,9 +424,9 @@ distinct. ∎
 2. *A route to a stronger, more general result.* Lemma 7 gives N(A) ≤ T*(D) + p′(D) − 1 for every Boolean matrix.
    T* depends only on the component structure, the class data α_K, and Frobenius numbers of chains of
    cyclicities. The argument of §§6–7 is a finite case analysis that should extend to other n where a
-   Landau-type cycle configuration dominates and (S) settles the small periods. Beyond the
-   theorem's orders 19 and 20 this document proves only the lower bound a(n) ≥ n + 435 for n ≥ 19 of Remark 5;
-   the exact value of a(n) at other orders is left to separate claims. The constructions D_19 and D_20 (disjoint cycles, one bridge, and for
+   Landau-type cycle configuration dominates and (S) settles the small periods. At orders other than 19 and 20, the
+   only result here about the maximum a(n) is the lower bound a(n) ≥ n + 435 for n ≥ 19 from Remark 5;
+   determining the exact maximum at those orders is left to separate claims. The constructions D_19 and D_20 (disjoint cycles, one bridge, and for
    n = 20 a one-vertex tail) are *examples* of extremizers, not a classification. For instance, at n = 20 take the
    cycles C_3, C_4, C_5 = (7→8→9→10→11→7), C_7 = (12→⋯→18→12) and add a vertex 19 with arcs 11→19, 19→8, 19→12.
    Then {7,…,11,19} is one strong component with d = 5 and j = 1 (classes V_0 = {7, 19}), vertex 19 is not a tail,

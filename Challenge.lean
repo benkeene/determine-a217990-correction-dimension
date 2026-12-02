@@ -32,13 +32,13 @@ Each equality is stated as two records:
 Each pair says that the maximum a(n) over all n × n Boolean matrices equals the stated value and is
 attained by D_19, respectively D_20. The attainment records name the witness instead of asserting
 only that some maximizing matrix exists, because PROOF.md proves the lower bound by constructing D_19
-and D_20 and computing their number of powers. The existential form follows at once.
+and D_20 and distinguishing their first 454 and 455 positive powers, respectively. The existential form follows at once.
 
 The witnesses. `D19` is the adjacency matrix of the digraph on the vertices 0, …, 18 whose arcs are
 the 20 pairs in `d19Arcs`. These arcs are the directed cycles C_3 = 0→1→2→0, C_4 = 3→4→5→6→3,
 C_5 = (u_0 … u_4) = 7→8→9→10→11→7, C_7 = (v_0 … v_6) = 12→13→⋯→18→12, and the bridge arc
 u_4→v_0 = 11→12. `D20` is D_19 together with a new vertex z = 19 and the single arc z→u_0 = 19→7.
-PROOF.md does not fix vertex labels, so this labelling is a choice. Relabelling the vertices
+The construction in PROOF.md §8 does not fix numerical vertex labels, so this labelling is a choice. Relabelling the vertices
 conjugates the matrix by a permutation matrix, which does not change the number of distinct powers.
 
 Conventions.
@@ -57,7 +57,7 @@ Not statements of record. The intermediate results of PROOF.md are not stated as
 include the index bound of Lemma 7, the period analysis of Lemma 8 and Propositions 10–12, and the
 classical inputs that PROOF.md cites: Wielandt's bound for primitive matrices, and the general
 index bound (n−1)²+1. Nor are the stronger statements in PROOF.md's remarks: p = p′ for every
-Boolean matrix (Remark 3), the classification of the extremizers at n = 19 (Remark 4), the other
+Boolean matrix of positive dimension (Remark 3), the classification of the extremizers at n = 19 (Remark 4), the other
 extremizer at n = 20 described in Remark 2, and a(n) ≥ n + 435 for every n ≥ 19 (Remark 5). All
 of these are proved in `DetermineA217990CorrectionDimension/Plan.lean` (see CORRESPONDENCE.md §5),
 as auxiliary theorems that are not records. The attainment records say that D_19 and D_20 are
@@ -152,7 +152,7 @@ def D20 : Matrix (Fin 20) (Fin 20) Bool :=
 theorem num_powers_le_454_of_dim_19 (A : Matrix (Fin 19) (Fin 19) Bool) : numPowers A ≤ 454 := by
   sorry
 
-/-- The bound a(19) ≤ 454 is attained, by PROOF.md's explicit matrix D_19: the 19 × 19 Boolean matrix `D19` (disjoint directed cycles 0→1→2→0, 3→4→5→6→3, 7→8→9→10→11→7, 12→13→⋯→18→12, plus the single bridge arc 11→12 from the 5-cycle to the 7-cycle) has exactly 454 distinct positive OR-AND powers, |{D19^t : t ≥ 1}| = 454. No hypotheses. In particular some 19 × 19 Boolean matrix has 454 distinct positive powers, so together with num_powers_le_454_of_dim_19 this is a(19) = 454, with the maximum attained by D_19. Renders PROOF.md §8 Proposition 14 (a(19) ≥ 454, proved by computing N(D_19) = 454) with the §9 Theorem ("the maximum is attained by D_19"). -/
+/-- The bound a(19) ≤ 454 is attained, by PROOF.md's explicit matrix D_19: the 19 × 19 Boolean matrix `D19` (disjoint directed cycles 0→1→2→0, 3→4→5→6→3, 7→8→9→10→11→7, 12→13→⋯→18→12, plus the single bridge arc 11→12 from the 5-cycle to the 7-cycle) has exactly 454 distinct positive OR-AND powers, |{D19^t : t ≥ 1}| = 454. No hypotheses. In particular some 19 × 19 Boolean matrix has 454 distinct positive powers, so together with num_powers_le_454_of_dim_19 this is a(19) = 454, with the maximum attained by D_19. Renders PROOF.md §8 Proposition 14 (a(19) ≥ 454, proved by exhibiting 454 distinct powers of D_19) with the §9 Theorem, which uses Proposition 13 for the matching upper bound. -/
 theorem num_powers_d19_eq_454 : numPowers D19 = 454 := by
   sorry
 
@@ -160,7 +160,7 @@ theorem num_powers_d19_eq_454 : numPowers D19 = 454 := by
 theorem num_powers_le_455_of_dim_20 (A : Matrix (Fin 20) (Fin 20) Bool) : numPowers A ≤ 455 := by
   sorry
 
-/-- The bound a(20) ≤ 455 is attained, by PROOF.md's explicit matrix D_20: the 20 × 20 Boolean matrix `D20` (D_19 on the vertices 0–18 plus one new vertex z = 19 and the single arc 19→7 into the 5-cycle) has exactly 455 distinct positive OR-AND powers, |{D20^t : t ≥ 1}| = 455. No hypotheses. In particular some 20 × 20 Boolean matrix has 455 distinct positive powers, so together with num_powers_le_455_of_dim_20 this is a(20) = 455, with the maximum attained by D_20. Renders PROOF.md §8 Proposition 14 (a(20) ≥ 455, proved by computing N(D_20) = 455) with the §9 Theorem ("the maximum is attained by D_20"). -/
+/-- The bound a(20) ≤ 455 is attained, by PROOF.md's explicit matrix D_20: the 20 × 20 Boolean matrix `D20` (D_19 on the vertices 0–18 plus one new vertex z = 19 and the single arc 19→7 into the 5-cycle) has exactly 455 distinct positive OR-AND powers, |{D20^t : t ≥ 1}| = 455. No hypotheses. In particular some 20 × 20 Boolean matrix has 455 distinct positive powers, so together with num_powers_le_455_of_dim_20 this is a(20) = 455, with the maximum attained by D_20. Renders PROOF.md §8 Proposition 14 (a(20) ≥ 455, proved by exhibiting 455 distinct powers of D_20) with the §9 Theorem, which uses Proposition 13 for the matching upper bound. -/
 theorem num_powers_d20_eq_455 : numPowers D20 = 455 := by
   sorry
 
