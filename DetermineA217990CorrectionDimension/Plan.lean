@@ -4383,11 +4383,387 @@ theorem detour19_exact :
   detour_exact_aux
 
 -- PROOF 485-487. Necessary condition only; no classification at dimension 20.
+private theorem critical20_beta_nontrivial {A : Matrix (Fin 20) (Fin 20) Bool}
+    {K : Finset (Fin 20)} {x y : Fin 20}
+    (hK : K ∈ components A) (hact : Active A K)
+    (hd : 2 ≤ cyclicity A K) (hx : x ∈ K) (hy : y ∈ K) :
+    beta A K x y ≤ 10 * (K.card : ℤ) := by
+  classical
+  obtain ⟨c, hc⟩ := cyclic_classes hK hact
+  have hdp := (cyclicity_spec hK hact).1
+  have hds := (cyclicity_spec hK hact).2.1
+  have hs20 : K.card ≤ 20 := by
+    have := Finset.card_le_univ K
+    simpa using this
+  have hdiv : K.card < (Finset.range (cyclicity A K)).card *
+      (K.card / cyclicity A K + 1) := by
+    rw [Finset.card_range]
+    have := Nat.mod_lt K.card hdp
+    have := Nat.mod_add_div K.card (cyclicity A K)
+    nlinarith
+  obtain ⟨i, hi, hsmall⟩ := Finset.exists_card_fiber_lt_of_card_lt_mul
+    (s := K) (t := Finset.range (cyclicity A K)) (f := c) hdiv
+  obtain ⟨m, e, B, hm1, hm2, he, hB, hpow⟩ :=
+    primitive_class_block hK hact hc (Finset.mem_range.mp hi)
+  have hcard : m = (K.filter (fun z => c z = i)).card := by
+    have himg : Finset.univ.image e = K.filter (fun z => c z = i) := by
+      ext z
+      simp only [Finset.mem_image, Finset.mem_univ, true_and, Finset.mem_filter]
+      exact Set.ext_iff.mp he z
+    have := congrArg Finset.card himg
+    simpa [Finset.card_image_of_injective _ e.injective] using this
+  have hm : m ≤ K.card / cyclicity A K := by omega
+  let v : Fin m := ⟨0, hm1⟩
+  have hv : e v ∈ K := by
+    have hmem : e v ∈ Set.range e := ⟨v, rfl⟩
+    rw [he] at hmem
+    exact hmem.1
+  obtain ⟨a0, ha0⟩ := comp_reach hK hx hv
+  obtain ⟨b0, hb0⟩ := comp_reach hK hv hy
+  obtain ⟨a, ha, haw⟩ := walk_short a0 x (e v) ((component_convex hK hx hv a0).mp ha0)
+  obtain ⟨b, hb, hbw⟩ := walk_short b0 (e v) y ((component_convex hK hv hy b0).mp hb0)
+  have halpha : alpha A K x y ≤
+      a + cyclicity A K * ((m - 1)^2 + 1) + b := by
+    apply (alpha_spec hK hact hx hy).2.1
+    intro q
+    have hw := (hpow v v ((m - 1)^2 + 1 + q)).mp
+      (wielandt hm1 hB (by omega) v v)
+    have hwalk := walk_append (walk_append haw hw) hbw
+    convert hwalk using 1 <;> ring
+  have hpowle := Nat.pow_le_pow_left (show m - 1 ≤ K.card / cyclicity A K - 1 by omega) 2
+  have hmul := Nat.mul_le_mul_left (cyclicity A K) (Nat.add_le_add_right hpowle 1)
+  have htable : ∀ s d : Fin 21, 2 ≤ d.val → d.val ≤ s.val →
+      2 * (s.val - 1) + d.val * ((s.val / d.val - 1)^2 + 1) + 1 ≤ 11 * s.val := by
+    decide
+  have ht := htable ⟨K.card, by omega⟩ ⟨cyclicity A K, by omega⟩ hd hds
+  dsimp only at ht
+  have halpha2 : alpha A K x y + 1 ≤ 11 * K.card := by omega
+  unfold beta
+  omega
+
+private theorem critical_beta_one {n C : ℕ} {A : Matrix (Fin n) (Fin n) Bool}
+    {K : Finset (Fin n)} {x y : Fin n}
+    (hK : K ∈ components A) (hact : Active A K) (hd : cyclicity A K = 1)
+    (hx : x ∈ K) (hy : y ∈ K)
+    (hnum : (K.card - 1)^2 + 2 ≤ (C + 1) * K.card) :
+    beta A K x y ≤ (C : ℤ) * K.card := by
+  have hds := (cyclicity_spec hK hact).2.1
+  have halpha : alpha A K x y ≤ (K.card - 1)^2 + 1 := by
+    by_cases heq : K.card = cyclicity A K
+    · have := (alpha_cycle hK hact heq hx hy).1
+      rw [heq, hd] at this
+      omega
+    · have := alpha_general hK hact (by omega) hx hy
+      simpa [hd] using this
+  have hnumZ : (alpha A K x y : ℤ) + 1 ≤ ((C : ℤ) + 1) * K.card := by
+    exact_mod_cast (show alpha A K x y + 1 ≤ (C + 1) * K.card by omega)
+  unfold beta
+  linarith
+
+private theorem critical_beta_sum {n C : ℕ} {A : Matrix (Fin n) (Fin n) Bool}
+    (s : List (Segment n))
+    (h : ∀ z ∈ s, Active A z.1 → beta A z.1 z.2.1 z.2.2 ≤ (C : ℤ) * z.1.card) :
+    ((s.filter (fun z => decide (Active A z.1))).map
+      (fun z => beta A z.1 z.2.1 z.2.2)).sum ≤
+      (C : ℤ) * (s.map (fun z => (z.1.card : ℤ))).sum := by
+  induction s with
+  | nil => simp
+  | cons z s ih =>
+    have ih2 := ih (fun w hw => h w (List.mem_cons_of_mem _ hw))
+    by_cases hact : Active A z.1
+    · have hz := h z (List.mem_cons_self ..) hact
+      simp only [List.filter_cons, hact, decide_true, ite_true, List.map_cons,
+        List.sum_cons] at ih2 ⊢
+      nlinarith
+    · simp only [List.filter_cons, hact, decide_false, Bool.false_eq_true, ite_false,
+        List.map_cons, List.sum_cons] at ih2 ⊢
+      have : (0 : ℤ) ≤ (C : ℤ) * z.1.card := by positivity
+      nlinarith
+
+private theorem critical20_full_one {A : Matrix (Fin 20) (Fin 20) Bool}
+    {K : Finset (Fin 20)} (hK : K ∈ components A) (hs : K.card = 20)
+    (hd : cyclicity A K = 1) : cyclePeriod A = 1 := by
+  classical
+  have hKu : K = Finset.univ := (Finset.card_eq_iff_eq_univ K).mp (by simpa using hs)
+  have hdiv : cyclePeriod A ∣ 1 := by
+    unfold cyclePeriod
+    apply Finset.lcm_dvd
+    intro L hL
+    obtain ⟨hL, -⟩ := Finset.mem_filter.mp hL
+    obtain ⟨z, hz⟩ := (components_partition (A := A)).1 L hL
+    have heq : L = K := by
+      by_contra hne
+      exact Finset.disjoint_left.mp ((components_partition (A := A)).2.1 L hL K hK hne)
+        hz (by rw [hKu]; exact Finset.mem_univ z)
+    rw [heq, hd]
+  exact Nat.dvd_one.mp hdiv
+
+private theorem critical20_small_period {A : Matrix (Fin 20) (Fin 20) Bool}
+    (hp : cyclePeriod A ≤ 94) : numPowers A ≤ 453 := by
+  classical
+  have hcard : ∀ K : Finset (Fin 20), K.card ≤ 20 := fun K => by
+    simpa using Finset.card_le_univ K
+  have ht18 : ∀ s : Fin 21, 1 ≤ s.val → (s.val - 1)^2 + 2 ≤ 19 * s.val := by decide
+  have ht17 : ∀ s : Fin 20, 1 ≤ s.val → (s.val - 1)^2 + 2 ≤ 18 * s.val := by decide
+  let C : ℕ := if cyclePeriod A = 1 then 18 else 17
+  have hC : C = 17 ∨ C = 18 := by unfold C; split_ifs <;> omega
+  have hβ : ∀ K ∈ components A, Active A K → ∀ x ∈ K, ∀ y ∈ K,
+      beta A K x y ≤ (C : ℤ) * K.card := by
+    intro K hK hact x hx y hy
+    have hds := (cyclicity_spec hK hact).2.1
+    have hd := (cyclicity_spec hK hact).1
+    have hs := hcard K
+    by_cases hd1 : cyclicity A K = 1
+    · apply critical_beta_one hK hact hd1 hx hy
+      by_cases hp1 : cyclePeriod A = 1
+      · simpa [C, hp1] using ht18 ⟨K.card, by omega⟩ (by dsimp; omega)
+      · have hs19 : K.card < 20 := by
+          by_contra hn
+          exact hp1 (critical20_full_one hK (by omega) hd1)
+        simpa [C, hp1] using ht17 ⟨K.card, hs19⟩ (by dsimp; omega)
+    · have := critical20_beta_nontrivial hK hact (by omega) hx hy
+      rcases hC with he | he <;> rw [he] <;> norm_num <;> linarith
+  have hT : threshold A ≤ 20 + C * 20 := by
+    unfold threshold
+    apply csSup_le (show ({20} ∪ {b | ∃ s, Skeleton A s ∧
+      (skelGenerators A s).Nonempty ∧ b = skelBound A s} : Set ℕ).Nonempty from
+      ⟨20, Or.inl rfl⟩)
+    rintro b (hb | ⟨s, hs, hS, rfl⟩)
+    · rw [Set.mem_singleton_iff] at hb
+      omega
+    · have hid := skeleton_bound_identity hs
+      have hsize := skeleton_size hs
+      have hsum : (s.map (fun z => (z.1.card : ℤ))).sum ≤ 20 := by
+        have he : (Nat.cast (s.map (fun z => z.1.card)).sum : ℤ) =
+            (s.map (fun z => (z.1.card : ℤ))).sum := by
+          rw [Nat.cast_list_sum, List.map_map]
+          rfl
+        rw [← he]
+        exact_mod_cast (show (s.map (fun z => z.1.card)).sum ≤ 20 by omega)
+      have hbound : (skelBound A s : ℤ) ≤ 20 + (C : ℤ) * 20 := by
+        by_cases h1 : 1 ∈ skelGenerators A s
+        · have hb := critical_beta_sum (C := C) s (fun z hz hact => by
+            have hm := hs.2.1 z hz
+            exact hβ z.1 hm.1 hact _ hm.2.1 _ hm.2.2)
+          rw [frobenius_one h1] at hid
+          norm_num at hid
+          rcases hC with he | he <;> rw [he] at hb ⊢ <;> norm_num at hb ⊢ <;> linarith
+        · have hb := critical_beta_sum (C := 10) s (fun z hz hact => by
+            have hm := hs.2.1 z hz
+            have hd := (cyclicity_spec hm.1 hact).1
+            have hne : cyclicity A z.1 ≠ 1 := fun he =>
+              h1 (mem_skelGenerators.mpr ⟨z, hz, hact, he⟩)
+            exact critical20_beta_nontrivial hm.1 hact (by omega) hm.2.1 hm.2.2)
+          have hF : max (frobenius (skelGenerators A s)) 0 ≤ (100 : ℤ) := frob_skel_le hs hS
+          norm_num at hb
+          rcases hC with he | he <;> rw [he] <;> norm_num <;> linarith
+      exact_mod_cast hbound
+  have hcount := (structural_count (A := A) (by norm_num)).1
+  by_cases hp1 : cyclePeriod A = 1
+  · simp [C, hp1] at hT
+    omega
+  · simp [C, hp1] at hT
+    omega
+
+private theorem critical420_skeleton_saturation {n : ℕ} {A : Matrix (Fin n) (Fin n) Bool}
+    (hn : n ≤ 20) (hp : cyclePeriod A = 420) (hT : n + 16 ≤ threshold A) :
+    ∃ s, Skeleton A s ∧ skelGenerators A s = {5,7} ∧
+      (s.map (fun z => z.1.card)).sum = n - 7 ∧
+      ∀ z ∈ s, Active A z.1 → beta A z.1 z.2.1 z.2.2 = 0 := by
+  classical
+  obtain ⟨s, hs, hS, hlarge⟩ :
+      ∃ s, Skeleton A s ∧ (skelGenerators A s).Nonempty ∧ n + 16 ≤ skelBound A s := by
+    by_contra hn
+    have hsmall : threshold A ≤ n + 15 := by
+      unfold threshold
+      apply csSup_le ⟨n, Or.inl rfl⟩
+      rintro b (hb | ⟨s, hs, hS, rfl⟩)
+      · rw [Set.mem_singleton_iff] at hb
+        omega
+      · by_contra hb
+        exact hn ⟨s, hs, hS, by omega⟩
+    omega
+  obtain ⟨hall, hex⟩ := profile420_facts (A := A) hn hp
+  have hprof : ∀ K ∈ components A, Active A K → (K.card, cyclicity A K) ∈ profile A := by
+    intro K hK hact
+    unfold profile
+    exact List.mem_map.mpr ⟨K, Finset.mem_toList.mpr (Finset.mem_filter.mpr ⟨hK, hact⟩), rfl⟩
+  have hβ : ∀ K ∈ components A, Active A K → ∀ x ∈ K, ∀ y ∈ K, beta A K x y ≤ 0 := by
+    intro K hK hact x hx y hy
+    obtain ⟨h1, -⟩ := hall _ (hprof K hK hact)
+    simp only at h1
+    unfold beta
+    rcases h1 with h1 | ⟨h1, h2⟩
+    · have := (alpha_cycle hK hact h1 hx hy).1
+      have := (cyclicity_spec hK hact).1
+      omega
+    · have := alpha_defect_one hK hact h1 (by omega) hx hy
+      omega
+  have hcyc : ∀ K ∈ components A, Active A K → cyclicity A K = 1 ∨ cyclicity A K = 3 ∨
+      cyclicity A K = 4 ∨ cyclicity A K = 5 ∨ cyclicity A K = 7 :=
+    fun K hK hact => (hall _ (hprof K hK hact)).2
+  have hKq : ∀ q ∈ ({3,4,5,7} : Finset ℕ), ∃ K ∈ components A, Active A K ∧
+      cyclicity A K = q := by
+    intro q hq
+    obtain ⟨x, hx, hxq⟩ := hex q hq
+    unfold profile at hx
+    obtain ⟨K, hK, rfl⟩ := List.mem_map.mp hx
+    obtain ⟨hK1, hK2⟩ := Finset.mem_filter.mp (Finset.mem_toList.mp hK)
+    exact ⟨K, hK1, hK2, hxq⟩
+  choose! Kq hKq1 hKq2 hKq3 using hKq
+  have hid := skeleton_bound_identity hs
+  have e : (Nat.cast (s.map (fun z => z.1.card)).sum : ℤ) =
+      (s.map (fun z => (z.1.card : ℤ))).sum := by
+    rw [Nat.cast_list_sum, List.map_map]
+    rfl
+  rw [← e] at hid
+  have hsize := skeleton_size hs
+  set G := skelGenerators A s with hG
+  have hβs : ((s.filter (fun z => decide (Active A z.1))).map
+      (fun z => beta A z.1 z.2.1 z.2.2)).sum ≤ 0 := by
+    have := List.sum_le_sum (l := s.filter (fun z => decide (Active A z.1)))
+      (f := fun z => beta A z.1 z.2.1 z.2.2) (g := fun _ => (0 : ℤ)) (by
+        intro z hz
+        obtain ⟨hzs, hact⟩ := List.mem_filter.mp hz
+        have hm := hs.2.1 z hzs
+        exact hβ z.1 hm.1 (by simpa using hact) _ hm.2.1 _ hm.2.2)
+    simpa using this
+  have hGsub : ∀ a ∈ G, a = 1 ∨ a = 3 ∨ a = 4 ∨ a = 5 ∨ a = 7 := by
+    intro a ha
+    obtain ⟨z, hz, hact, rfl⟩ := mem_skelGenerators.mp ha
+    exact hcyc z.1 (hs.2.1 z hz).1 hact
+  have hnot : ∀ q ∈ ({3,4,5,7} : Finset ℕ), q ∉ G → Kq q ∉ s.map Prod.fst := by
+    intro q hq hqG hin
+    obtain ⟨z, hz, hzK⟩ := List.mem_map.mp hin
+    apply hqG
+    exact mem_skelGenerators.mpr ⟨z, hz, hzK ▸ hKq2 q hq, by rw [hzK]; exact hKq3 q hq⟩
+  have hR : ∑ q ∈ ({3,4,5,7} : Finset ℕ), (if q ∈ G then 0 else q) ≤
+      ∑ K ∈ (components A).filter (fun K => K ∉ s.map Prod.fst), K.card := by
+    calc ∑ q ∈ ({3,4,5,7} : Finset ℕ), (if q ∈ G then 0 else q)
+        = ∑ q ∈ ({3,4,5,7} : Finset ℕ).filter (fun q => q ∉ G), q := by
+          rw [Finset.sum_filter]
+          exact Finset.sum_congr rfl (fun q _ => by split_ifs <;> rfl)
+      _ ≤ ∑ q ∈ ({3,4,5,7} : Finset ℕ).filter (fun q => q ∉ G), (Kq q).card := by
+          apply Finset.sum_le_sum
+          intro q hq
+          obtain ⟨hq1, -⟩ := Finset.mem_filter.mp hq
+          have := (cyclicity_spec (hKq1 q hq1) (hKq2 q hq1)).2.1
+          rw [hKq3 q hq1] at this
+          exact this
+      _ = ∑ K ∈ (({3,4,5,7} : Finset ℕ).filter (fun q => q ∉ G)).image Kq, K.card := by
+          rw [Finset.sum_image]
+          intro a ha b hb hab
+          have h1 := hKq3 a (Finset.mem_filter.mp ha).1
+          have h2 := hKq3 b (Finset.mem_filter.mp hb).1
+          rw [← h1, ← h2, hab]
+      _ ≤ _ := by
+          apply Finset.sum_le_sum_of_subset
+          intro K hK
+          obtain ⟨q, hq, rfl⟩ := Finset.mem_image.mp hK
+          obtain ⟨hq1, hq2⟩ := Finset.mem_filter.mp hq
+          exact Finset.mem_filter.mpr ⟨hKq1 q hq1, hnot q hq1 hq2⟩
+  have hsizeZ : (Nat.cast (s.map (fun z => z.1.card)).sum : ℤ) +
+      ((∑ K ∈ (components A).filter (fun K => K ∉ s.map Prod.fst), K.card : ℕ) : ℤ) = n := by
+    exact_mod_cast hsize
+  have hRZ : ((∑ q ∈ ({3,4,5,7} : Finset ℕ), (if q ∈ G then 0 else q) : ℕ) : ℤ) ≤
+      ((∑ K ∈ (components A).filter (fun K => K ∉ s.map Prod.fst), K.card : ℕ) : ℤ) := by
+    exact_mod_cast hR
+  have hlargeZ : (n : ℤ) + 16 ≤ skelBound A s := by exact_mod_cast hlarge
+  have hFlarge : 16 + ((∑ q ∈ ({3,4,5,7} : Finset ℕ),
+      (if q ∈ G then 0 else q) : ℕ) : ℤ) ≤ max (frobenius G) 0 := by
+    change (skelBound A s : ℤ) = _ + _ + max (frobenius G) 0 at hid
+    linarith
+  have h57 : G = {5,7} := by
+    have h1 : 1 ∉ G := by
+      intro h1
+      rw [frobenius_one h1] at hFlarge
+      have : (0 : ℤ) ≤ ((∑ q ∈ ({3,4,5,7} : Finset ℕ),
+          (if q ∈ G then 0 else q) : ℕ) : ℤ) := by positivity
+      norm_num at hFlarge
+      omega
+    have hsub : ∀ a ∈ G, a = 3 ∨ a = 4 ∨ a = 5 ∨ a = 7 := by
+      intro a ha
+      rcases hGsub a ha with rfl | he | he | he | he
+      · exact False.elim (h1 ha)
+      all_goals omega
+    have hfilter : G = ({3,4,5,7} : Finset ℕ).filter (· ∈ G) := by
+      ext a
+      simp only [Finset.mem_filter, Finset.mem_insert, Finset.mem_singleton]
+      exact ⟨fun ha => ⟨hsub a ha, ha⟩, fun ha => ha.2⟩
+    obtain ⟨t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11⟩ := frobenius_table
+    have s3 := frobenius_singleton (d := 3) (by norm_num)
+    have s4 := frobenius_singleton (d := 4) (by norm_num)
+    have s5 := frobenius_singleton (d := 5) (by norm_num)
+    have s7 := frobenius_singleton (d := 7) (by norm_num)
+    by_cases h3 : 3 ∈ G <;> by_cases h4 : 4 ∈ G <;> by_cases h5 : 5 ∈ G <;>
+      by_cases h7 : 7 ∈ G
+    all_goals first
+      | (exfalso; obtain ⟨a, ha⟩ := hS; rcases hsub a ha with rfl | rfl | rfl | rfl <;>
+          contradiction)
+      | (have heq := hfilter
+         simp only [Finset.filter_insert, Finset.filter_singleton, h3, h4, h5, h7,
+           if_true, if_false, Finset.insert_empty] at heq
+         first
+           | exact heq
+           | (rw [heq] at hFlarge
+              norm_num at hFlarge
+              omega))
+  have hF : max (frobenius G) 0 ≤ 23 := by
+    rw [h57]
+    have := frobenius_table.2.2.2.2.2.1
+    omega
+  have hR7 : 7 ≤ ∑ K ∈ (components A).filter (fun K => K ∉ s.map Prod.fst), K.card := by
+    simpa [h57] using hR
+  have hcard7 : (s.map (fun z => z.1.card)).sum + 7 = n := by
+    have hcardle : (s.map (fun z => z.1.card)).sum + 7 ≤ n := by omega
+    have hcardge : (n : ℤ) ≤ (Nat.cast (s.map (fun z => z.1.card)).sum : ℤ) + 7 := by linarith
+    omega
+  have hcardZ : (Nat.cast (s.map (fun z => z.1.card)).sum : ℤ) + 7 = n := by
+    exact_mod_cast hcard7
+  have hsum : ((s.filter (fun z => decide (Active A z.1))).map
+      (fun z => beta A z.1 z.2.1 z.2.2)).sum = 0 := by
+    linarith
+  refine ⟨s, hs, h57, by omega, ?_⟩
+  have hzero : ∀ L : List ℤ, (∀ a ∈ L, a ≤ 0) → L.sum = 0 → ∀ a ∈ L, a = 0 := by
+    intro L
+    induction L with
+    | nil => simp
+    | cons b L ih =>
+      intro hnonpos hsum a ha
+      have hb := hnonpos b (by simp)
+      have htail : ∀ c ∈ L, c ≤ 0 := fun c hc => hnonpos c (by simp [hc])
+      have hle : L.sum ≤ 0 := by
+        have := List.sum_le_sum (l := L) (f := id) (g := fun _ => (0 : ℤ)) htail
+        simpa using this
+      simp only [List.sum_cons] at hsum
+      have hb0 : b = 0 := by omega
+      rcases List.mem_cons.mp ha with rfl | ha
+      · exact hb0
+      · exact ih htail (by omega) a ha
+  intro z hz hact
+  apply hzero _ ?_ hsum
+  · exact List.mem_map.mpr ⟨z, List.mem_filter.mpr ⟨hz, by simpa using hact⟩, rfl⟩
+  · intro b hb
+    obtain ⟨w, hw, rfl⟩ := List.mem_map.mp hb
+    obtain ⟨hws, hwact⟩ := List.mem_filter.mp hw
+    have hm := hs.2.1 w hws
+    exact hβ w.1 hm.1 (by simpa using hwact) _ hm.2.1 _ hm.2.2
+
 theorem critical_skeleton20 {A : Matrix (Fin 20) (Fin 20) Bool}
     (h : numPowers A = 455) :
     ∃ s, Skeleton A s ∧ skelGenerators A s = {5,7} ∧
       (s.map (fun z => z.1.card)).sum = 13 ∧
-      ∀ z ∈ s, Active A z.1 → beta A z.1 z.2.1 z.2.2 = 0 := by sorry
+      ∀ z ∈ s, Active A z.1 → beta A z.1 z.2.1 z.2.2 = 0 := by
+  have hp : cyclePeriod A = 420 := by
+    by_contra hne
+    by_cases hsmall : cyclePeriod A ≤ 94
+    · have := critical20_small_period (A := A) hsmall
+      omega
+    · have := other_period_count (A := A) (Or.inl ⟨rfl, by omega, hne⟩)
+      omega
+  have hc := (structural_count (A := A) (by norm_num)).1
+  have hT : 20 + 16 ≤ threshold A := by omega
+  simpa using critical420_skeleton_saturation (A := A) (by norm_num) hp hT
 
 end Plan
 
