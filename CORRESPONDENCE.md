@@ -119,7 +119,7 @@ Proved, not a record. `DetermineA217990CorrectionDimension/Plan.lean` proves the
 - Remark 4's partial statement at n = 20: `critical_skeleton20`, which says that an A with N(A) = 455 has a skeleton with cyclicities {5, 7}, 13 vertices and every β equal to 0.
 - Remark 5, the lower bound for every n ≥ 19: `tail_exact`, which says that for every l the matrix `tailMatrix l` of size 19 + l (D_19 plus a path of l new vertices into u_0) has exactly l + 454 powers, index l + 35 and period 420. With `tail_base` (`tailMatrix 0 = D19`, `tailMatrix 1 = D20`) this gives a(n) ≥ n + 435 for every n ≥ 19.
 
-The "Not formalized" paragraph of Challenge.lean's module docstring lists Wielandt's bound, the Schwarz / Heap–Lynn index bound, p = p′ (Remark 3), the n = 19 classification (Remark 4), the other n = 20 extremizer (Remark 2) and a(n) ≥ n + 435 (Remark 5). In the development each of these is proved, not a record, as listed above. That paragraph is correct only in the narrower sense that they are not statements of record. The module docstring of `Plan.lean` still says that the lemmas there have `sorry` bodies; this file makes no claim on that point beyond the rows of §8.
+The "Not statements of record" paragraph of Challenge.lean's module docstring lists the same results: Wielandt's bound, the general index bound, p = p′ (Remark 3), the n = 19 classification (Remark 4), the other n = 20 extremizer (Remark 2) and a(n) ≥ n + 435 (Remark 5). It says that they are proved in `DetermineA217990CorrectionDimension/Plan.lean` as auxiliary theorems and are not records, which agrees with the list above. The module docstring of `Plan.lean` says the same of its lemmas.
 
 Informal only. These are not stated in Lean:
 
