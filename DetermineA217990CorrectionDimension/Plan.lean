@@ -564,8 +564,321 @@ theorem wielandt (hn : 1 ≤ n) (h : Primitive A) {t : ℕ}
   have := walk_append hu (hall u y)
   rw [show t - T + T = t by omega] at this
   exact (walk_univ t).mp this
+private theorem gi_repeat {n : ℕ} {A : Matrix (Fin n) (Fin n) Bool}
+    {v : Fin n} {s : ℕ} (h : WalkIn A Finset.univ v v s) (m : ℕ) :
+    WalkIn A Finset.univ v v (s * m) := by
+  induction m with
+  | zero => simpa using walk_zero_iff.mpr ⟨Finset.mem_univ v, rfl⟩
+  | succ m ih =>
+    simpa [Nat.mul_succ] using walk_append ih h
+
+private theorem gi_chain {n : ℕ} (hn : 1 ≤ n) (P : ℕ → Finset (Fin n))
+    (h0 : (P 0).Nonempty) (hm : ∀ k, P k ⊆ P (k + 1))
+    (hs : ∀ k, P k = P (k + 1) → P (k + 1) = P (k + 2)) :
+    ∀ k, n - 1 ≤ k → P k = P (k + 1) := by
+  have hg : ∀ k, P k = P (k + 1) ∨ k + 1 ≤ (P k).card := by
+    intro k
+    induction k with
+    | zero => exact Or.inr (Finset.card_pos.mpr h0)
+    | succ k ih =>
+      rcases ih with he | hc
+      · exact Or.inl (hs k he)
+      · by_cases he : P (k + 1) = P (k + 2)
+        · exact Or.inl he
+        · by_cases he0 : P k = P (k + 1)
+          · exact False.elim (he (hs k he0))
+          · have := Finset.card_lt_card (Finset.ssubset_iff_subset_ne.mpr ⟨hm k, he0⟩)
+            exact Or.inr (by omega)
+  have hb : P (n - 1) = P n := by
+    have he : n - 1 + 1 = n := by omega
+    rcases hg (n - 1) with h | h
+    · simpa [he] using h
+    · by_contra hne
+      have hlt := Finset.card_lt_card
+        (Finset.ssubset_iff_subset_ne.mpr ⟨by simpa [he] using hm (n - 1), hne⟩)
+      have hcard := Finset.card_le_univ (P n)
+      simp only [Fintype.card_fin] at hcard
+      omega
+  intro k hk
+  obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hk
+  clear hk
+  induction d with
+  | zero => simpa only [Nat.add_zero, show n - 1 + 1 = n by omega] using hb
+  | succ d ih =>
+    simpa [Nat.add_assoc] using hs (n - 1 + d) ih
+
+private theorem gi_row_step {n : ℕ} {A : Matrix (Fin n) (Fin n) Bool}
+    (hn : 1 ≤ n) {v y : Fin n} {s t : ℕ}
+    (hs : 0 < s) (hc : WalkIn A Finset.univ v v s)
+    (ht : s * (n - 1) ≤ t) :
+    WalkIn A Finset.univ v y t ↔ WalkIn A Finset.univ v y (t + s) := by
+  classical
+  let r := t % s
+  let P : ℕ → Finset (Fin n) := fun k =>
+    Finset.univ.filter (fun z => WalkIn A Finset.univ v z (r + s * k))
+  have hm : ∀ k z, z ∈ P k ↔ WalkIn A Finset.univ v z (r + s * k) := by
+    intro k z
+    simp [P]
+  have hmono : ∀ k, P k ⊆ P (k + 1) := by
+    intro k z hz
+    rw [hm] at hz ⊢
+    convert walk_append hc hz using 1 <;> ring
+  have hstab : ∀ k, P k = P (k + 1) → P (k + 1) = P (k + 2) := by
+    intro k he
+    apply Finset.Subset.antisymm (hmono (k + 1))
+    intro z hz
+    rw [hm] at hz
+    rw [show r + s * (k + 2) = (r + s * (k + 1)) + s by ring] at hz
+    obtain ⟨w, hw, hwz⟩ := wl_split hz
+    have hw0 : w ∈ P k := by rw [he, hm]; exact hw
+    rw [hm] at hw0
+    rw [hm]
+    convert walk_append hw0 hwz using 1 <;> ring
+  have hnonempty : (P 0).Nonempty := by
+    obtain ⟨f, hf0, hfs, hfK, hfA⟩ := hc
+    refine ⟨f r, (hm 0 _).mpr ?_⟩
+    simpa [hf0] using wl_sub hfK hfA (Nat.zero_le r) (Nat.mod_lt t hs).le
+  have hk : n - 1 ≤ t / s := by
+    apply (Nat.le_div_iff_mul_le hs).mpr
+    simpa [Nat.mul_comm] using ht
+  have he := gi_chain hn P hnonempty hmono hstab (t / s) hk
+  have he0 : r + s * (t / s) = t := Nat.mod_add_div t s
+  have he1 : r + s * (t / s + 1) = t + s := by nlinarith
+  have := Finset.ext_iff.mp he y
+  simpa only [hm, he0, he1] using this
+
+private theorem gi_row_congr {n : ℕ} {A : Matrix (Fin n) (Fin n) Bool}
+    (hn : 1 ≤ n) {v y : Fin n} {s t u : ℕ}
+    (hs : 0 < s) (hc : WalkIn A Finset.univ v v s)
+    (ht : s * (n - 1) ≤ t) (hu : s * (n - 1) ≤ u)
+    (he : Nat.ModEq s t u) :
+    WalkIn A Finset.univ v y t ↔ WalkIn A Finset.univ v y u := by
+  have hadd : ∀ a, s * (n - 1) ≤ a → ∀ m,
+      WalkIn A Finset.univ v y a ↔ WalkIn A Finset.univ v y (a + s * m) := by
+    intro a ha m
+    induction m with
+    | zero => simp
+    | succ m ih =>
+      have hh := gi_row_step hn (y := y) hs hc (t := a + s * m) (by omega)
+      convert ih.trans hh using 1 <;> ring
+  have heq : t + s * (u / s) = u + s * (t / s) := by
+    have h1 := Nat.mod_add_div t s
+    have h2 := Nat.mod_add_div u s
+    change t % s = u % s at he
+    omega
+  exact (hadd t ht (u / s)).trans (heq ▸ (hadd u hu (t / s)).symm)
+
+private theorem gi_arith {n s a : ℕ} (hn : 1 ≤ n) (hs : s < n)
+    (ha : a + s ≤ n) :
+    a + s * (n - 1) ≤ (n - 1)^2 + 1 := by
+  have hn2 : 1 ≤ n - 1 ∨ n = 1 := by omega
+  rcases hn2 with hn2 | rfl
+  · have hs2 : s ≤ n - 1 := by omega
+    have hmul := Nat.mul_le_mul_right (n - 2) hs2
+    have he : n - 1 = (n - 2) + 1 := by omega
+    have hnEq : n = (n - 2) + 2 := by omega
+    rw [he] at hmul ⊢
+    nlinarith
+  · simp_all
+
+private theorem gi_first_cycle {n : ℕ} {A : Matrix (Fin n) (Fin n) Bool}
+    {x y : Fin n} {L : ℕ} (hL : n ≤ L) (hw : WalkIn A Finset.univ x y L) :
+    ∃ (f : ℕ → Fin n) (i j : ℕ),
+      f 0 = x ∧ f L = y ∧ (∀ k < L, A (f k) (f (k + 1)) = true) ∧
+      i < j ∧ j ≤ n ∧ f i = f j ∧
+      (∀ a b, a < j → b < j → f a = f b → a = b) := by
+  obtain ⟨f, hf0, hfL, hfK, hfA⟩ := hw
+  have hnot : ¬ Function.Injective (fun k : Fin (n + 1) => f k.val) := by
+    intro h
+    have := Fintype.card_le_of_injective _ h
+    simp only [Fintype.card_fin] at this
+    omega
+  have hex : ∃ j, 0 < j ∧ j ≤ n ∧ ∃ i < j, f i = f j := by
+    simp only [Function.Injective, not_forall] at hnot
+    obtain ⟨a, b, he, hne⟩ := hnot
+    have hv : a.val ≠ b.val := fun h => hne (Fin.ext h)
+    rcases Nat.lt_or_gt_of_ne hv with hab | hab
+    · exact ⟨b.val, by omega, by omega, a.val, hab, he⟩
+    · exact ⟨a.val, by omega, by omega, b.val, hab, he.symm⟩
+  obtain ⟨hj0, hjn, i, hij, he⟩ := Nat.find_spec hex
+  refine ⟨f, i, Nat.find hex, hf0, hfL, hfA, hij, hjn, he, ?_⟩
+  intro a b ha hb hab
+  by_contra hne
+  rcases Nat.lt_or_gt_of_ne hne with h | h
+  · exact Nat.find_min hex hb ⟨by omega, by omega, a, h, hab⟩
+  · exact Nat.find_min hex ha ⟨by omega, by omega, b, h, hab.symm⟩
+
+private theorem gi_deterministic_congr {n : ℕ} {A : Matrix (Fin n) (Fin n) Bool}
+    {x y : Fin n} {t u : ℕ} (f : ℕ → Fin n) (hf0 : f 0 = x) (hfn : f n = x)
+    (hc : WalkIn A Finset.univ x x n)
+    (hd : ∀ i < n, ∀ z, A (f i) z = true → z = f (i + 1))
+    (he : Nat.ModEq n t u) :
+    WalkIn A Finset.univ x y t ↔ WalkIn A Finset.univ x y u := by
+  have hstep : ∀ a, WalkIn A Finset.univ x y a ↔ WalkIn A Finset.univ x y (a + n) := by
+    intro a
+    constructor
+    · intro ha
+      simpa [Nat.add_comm] using walk_append hc ha
+    · intro ha
+      rw [Nat.add_comm] at ha
+      obtain ⟨z, hz, hzy⟩ := wl_split ha
+      obtain ⟨g, hg0, hgn, hgK, hgA⟩ := hz
+      have hg : ∀ k ≤ n, g k = f k := by
+        intro k hk
+        induction k with
+        | zero => exact hg0.trans hf0.symm
+        | succ k ih =>
+          exact hd k (by omega) _ (by rw [← ih (by omega)]; exact hgA k (by omega))
+      have hzx : z = x := hgn.symm.trans ((hg n le_rfl).trans hfn)
+      simpa [hzx] using hzy
+  have hadd : ∀ a m, WalkIn A Finset.univ x y a ↔
+      WalkIn A Finset.univ x y (a + n * m) := by
+    intro a m
+    induction m with
+    | zero => simp
+    | succ m ih =>
+      convert ih.trans (hstep (a + n * m)) using 1 <;> ring
+  have heq : t + n * (u / n) = u + n * (t / n) := by
+    have h1 := Nat.mod_add_div t n
+    have h2 := Nat.mod_add_div u n
+    change t % n = u % n at he
+    omega
+  exact (hadd t (u / n)).trans (heq ▸ (hadd u (t / n)).symm)
+
+private theorem gi_hamiltonian_split {n : ℕ} {A : Matrix (Fin n) (Fin n) Bool}
+    {x : Fin n} (f : ℕ → Fin n) (hf0 : f 0 = x) (hfn : f n = x)
+    (hfA : ∀ k < n, A (f k) (f (k + 1)) = true)
+    (hinj : ∀ a b, a < n → b < n → f a = f b → a = b) :
+    (∀ i < n, ∀ z, A (f i) z = true → z = f (i + 1)) ∨
+    ∃ a s v, 0 < s ∧ s < n ∧ a + s ≤ n ∧
+      WalkIn A Finset.univ x v a ∧
+      WalkIn A Finset.univ v x (n - a) ∧
+      WalkIn A Finset.univ v v s := by
+  classical
+  have hsub : ∀ a b, a ≤ b → b ≤ n →
+      WalkIn A Finset.univ (f a) (f b) (b - a) :=
+    fun a b hab hb => wl_sub (fun _ _ => Finset.mem_univ _) hfA hab hb
+  have hcover : ∀ z, ∃ j < n, f j = z := by
+    intro z
+    have hg : Function.Injective (fun i : Fin n => f i.val) := by
+      intro a b hab
+      exact Fin.ext (hinj a.val b.val a.isLt b.isLt hab)
+    obtain ⟨j, hj⟩ := Finite.surjective_of_injective hg z
+    exact ⟨j.val, j.isLt, hj⟩
+  by_cases hd : ∀ i < n, ∀ z, A (f i) z = true → z = f (i + 1)
+  · exact Or.inl hd
+  · right
+    push_neg at hd
+    obtain ⟨i, hi, z, hiz, hne⟩ := hd
+    obtain ⟨j, hj, rfl⟩ := hcover z
+    by_cases hji : j ≤ i
+    · have hs : i - j + 1 < n := by
+        by_contra h
+        have hj0 : j = 0 := by omega
+        have hi1 : i + 1 = n := by omega
+        apply hne
+        rw [hj0, hi1, hf0, hfn]
+      refine ⟨j, i - j + 1, f j, by omega, hs, by omega, ?_, ?_, ?_⟩
+      · simpa [hf0] using hsub 0 j (by omega) hj.le
+      · simpa [hfn] using hsub j n hj.le le_rfl
+      · exact walk_succ_iff.mpr
+          ⟨f i, hsub j i hji hi.le, hiz, Finset.mem_univ _⟩
+    · have hji2 : i + 1 < j := by
+        by_contra h
+        have hj1 : j = i + 1 := by omega
+        exact hne (by rw [hj1])
+      refine ⟨0, i + 1 + (n - j), x, by omega, by omega, by omega,
+        walk_zero_iff.mpr ⟨Finset.mem_univ _, rfl⟩, ?_, ?_⟩
+      · simpa [hf0, hfn] using hsub 0 n (by omega) le_rfl
+      · have hpre : WalkIn A Finset.univ x (f j) (i + 1) := by
+          apply walk_succ_iff.mpr
+          refine ⟨f i, ?_, hiz, Finset.mem_univ _⟩
+          simpa [hf0] using hsub 0 i (by omega) hi.le
+        simpa [hfn] using walk_append hpre (hsub j n hj.le le_rfl)
+
+private theorem gi_detour {n : ℕ} {A : Matrix (Fin n) (Fin n) Bool}
+    (hn : 1 ≤ n) {x y v : Fin n} {a s L t : ℕ}
+    (hs : 0 < s) (hsn : s < n) (has : a + s ≤ n)
+    (hpre : WalkIn A Finset.univ x v a)
+    (hback : WalkIn A Finset.univ v x (n - a))
+    (hcycle : WalkIn A Finset.univ x x n)
+    (hc : WalkIn A Finset.univ v v s)
+    (hL : (n - 1)^2 + 1 ≤ L) (ht : (n - 1)^2 + 1 ≤ t)
+    (he : Nat.ModEq s L t) (hw : WalkIn A Finset.univ x y L) :
+    WalkIn A Finset.univ x y t := by
+  have hb := gi_arith hn hsn has
+  have haL : a ≤ L := by omega
+  have hat : a ≤ t := by omega
+  have hp : WalkIn A Finset.univ v y (L - a + n * s) := by
+    have hh := walk_append hback (walk_append (gi_repeat hcycle (s - 1)) hw)
+    convert hh using 1
+    have hs1 : s - 1 + 1 = s := by omega
+    have ha1 : n - a + a = n := by omega
+    have ha2 : L - a + a = L := by omega
+    nlinarith
+  have he2 : Nat.ModEq s (L - a + n * s) (t - a) := by
+    have hh := he.sub_right haL hat
+    simpa [Nat.ModEq, Nat.add_mod] using hh
+  have ht2 := (gi_row_congr hn hs hc (y := y)
+    (t := L - a + n * s) (u := t - a) (by omega) (by omega) he2).mp hp
+  simpa [Nat.add_sub_of_le hat] using walk_append hpre ht2
+
+private theorem gi_walk_transfer {n : ℕ} {A : Matrix (Fin n) (Fin n) Bool}
+    (hn : 1 ≤ n) {x y : Fin n} {L t : ℕ}
+    (hL : (n - 1)^2 + 1 ≤ L) (ht : (n - 1)^2 + 1 ≤ t)
+    (he : Nat.ModEq n.factorial L t) (hw : WalkIn A Finset.univ x y L) :
+    WalkIn A Finset.univ x y t := by
+  have hnB : n ≤ (n - 1)^2 + 1 := by
+    have h1 : n - 1 + 1 = n := by omega
+    have h2 : n - 1 = 0 ∨ 1 ≤ n - 1 := by omega
+    rcases h2 with h2 | h2
+    · simp_all
+    · nlinarith
+  obtain ⟨f, i, j, hf0, hfL, hfA, hij, hjn, heij, hinj⟩ :=
+    gi_first_cycle (le_trans hnB hL) hw
+  have hsub : ∀ a b, a ≤ b → b ≤ L →
+      WalkIn A Finset.univ (f a) (f b) (b - a) :=
+    fun a b hab hb => wl_sub (fun _ _ => Finset.mem_univ _) hfA hab hb
+  have hs : 0 < j - i := by omega
+  by_cases hsn : j - i < n
+  · have hb := gi_arith hn hsn (a := i) (by omega)
+    have hiL : i ≤ L := by omega
+    have hit : i ≤ t := by omega
+    have hc : WalkIn A Finset.univ (f i) (f i) (j - i) := by
+      simpa only [← heij] using hsub i j hij.le (by omega)
+    have htail : WalkIn A Finset.univ (f i) y (L - i) := by
+      simpa only [hfL] using hsub i L hiL le_rfl
+    have hmod := (he.of_dvd (Nat.dvd_factorial hs (by omega))).sub_right hiL hit
+    have htail2 := (gi_row_congr hn hs hc (y := y)
+      (t := L - i) (u := t - i) (by omega) (by omega) hmod).mp htail
+    have hpre : WalkIn A Finset.univ x (f i) i := by
+      simpa [hf0] using hsub 0 i (by omega) hiL
+    simpa [Nat.add_sub_of_le hit] using walk_append hpre htail2
+  · have hi0 : i = 0 := by omega
+    have hj : j = n := by omega
+    subst i
+    subst j
+    have hfn : f n = x := heij.symm.trans hf0
+    have hcycle : WalkIn A Finset.univ x x n := by
+      simpa [hf0, hfn] using hsub 0 n (by omega) (by omega)
+    rcases gi_hamiltonian_split f hf0 hfn (fun k hk => hfA k (by omega)) hinj with hd | hs
+    · exact (gi_deterministic_congr f hf0 hfn hcycle hd
+        (he.of_dvd (Nat.dvd_factorial hn le_rfl))).mp hw
+    · obtain ⟨a, s, v, hs0, hsn, has, hpre, hback, hc⟩ := hs
+      exact gi_detour hn hs0 hsn has hpre hback hcycle hc hL ht
+        (he.of_dvd (Nat.dvd_factorial hs0 hsn.le)) hw
+
 theorem general_index_bound (hn : 1 ≤ n) :
-    index A ≤ (n - 1)^2 + 1 := by sorry
+    index A ≤ (n - 1)^2 + 1 := by
+  apply index_le (T := (n - 1)^2 + 1) (q := n.factorial) (by omega) (Nat.factorial_pos n)
+  intro t ht
+  funext x y
+  apply Bool.eq_iff_iff.mpr
+  rw [← walk_univ, ← walk_univ]
+  have he : Nat.ModEq n.factorial t (t + n.factorial) := by
+    simp [Nat.ModEq]
+  exact ⟨gi_walk_transfer hn ht (by omega) he,
+    gi_walk_transfer hn (by omega) ht he.symm⟩
 
 -- PROOF 72-75,198-210.
 private theorem walk_mono {n : ℕ} {A : Matrix (Fin n) (Fin n) Bool} {K L : Finset (Fin n)}
