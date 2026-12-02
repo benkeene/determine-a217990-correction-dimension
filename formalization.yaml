@@ -56,7 +56,7 @@ automation:
       framework: "conductor (Claude Code; Codex app-server for GPT-6 Astra)"
       tool_setup: "conductor auto: the statements, definitions and this metadata were drafted by a Claude Opus job with `lake build` feedback in a scratch copy, then compared record by record with an isolated statement reconstruction by GPT-6 Astra before any proof work; proofs by conductor formalize (stream worktrees, lake build feedback, judge, gate)."
       cost:
-        wall_time: "about 9.3 hours, the sum over the 19 model jobs of the formalization run from each job's submission to its finish; the informal proof's run and idle time are not counted"
+        wall_time: "about 9.8 hours, the sum over the 28 model jobs of the formalization run from each job's submission to its finish; the informal proof's run and idle time are not counted"
         spend_usd: "subscription-based"
         hardware: "local machine plus API/subscription model access"
       prompting_notes: "Role prompts of conductor/prompts: statement_formalizer, statement_recon, lean_prover, adversary, reviewer."
@@ -66,7 +66,7 @@ automation:
 review:
   status: self-assessed
   reviewers:
-    - "Human review: No human review of CORRESPONDENCE.md, of the formal statements or of the proofs is recorded. No independent peer review. Automated review (conductor run 2026-12-01_determine-a217990-correction-dimension): 2 passes, each an adversary job and a reviewer job by GPT-6 Astra with a response by Claude Opus; latest reviewer verdicts meaning: ACCEPT_WITH_FIXES at commit f398ec702df3; trust: ACCEPT_WITH_FIXES at commit f398ec702df3; isolated statement reconstruction statement-recon-claim-0005 compared at commit f398ec702df3: every record AGREES"
+    - "Human review: No human review of CORRESPONDENCE.md, of the formal statements or of the proofs is recorded. No independent peer review. Automated review (conductor run 2026-12-01_determine-a217990-correction-dimension): 4 passes, each an adversary job and a reviewer job by GPT-6 Astra with a response by Claude Opus; latest reviewer verdicts meaning: ACCEPT_WITH_FIXES at commit b9cc607be141; trust: ACCEPT_WITH_FIXES at commit b9cc607be141; isolated statement reconstruction statement-recon-claim-0005-2 compared at commit b9cc607be141: every record AGREES"
   notes: "Self-assessed. The automated passes read the statements of record, the Lean development, CORRESPONDENCE.md and docs/PROOF.md. Their verdicts are advisory, not evidence: the evidence is the Lean kernel and the comparator (CORRESPONDENCE.md §8). Human review is exactly what the reviewers entry states and nothing more."
 
 known_gaps: []
